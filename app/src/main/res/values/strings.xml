@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Leitura</string>
+
+    <!-- Library -->
+    <string name="library_title">Biblioteca</string>
+    <string name="library_empty_title">Sua biblioteca está vazia</string>
+    <string name="library_empty_description">Importe um PDF ou EPUB para começar a ler.</string>
+    <string name="library_import_book">Importar livro</string>
+</resources>
