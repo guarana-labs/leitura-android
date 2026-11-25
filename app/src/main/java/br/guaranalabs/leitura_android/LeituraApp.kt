@@ -1,7 +1,10 @@
 package br.guaranalabs.leitura_android
 
 import android.app.Application
+import br.guaranalabs.leitura_android.core.di.coreModule
+import br.guaranalabs.leitura_android.import_book.di.importBookModule
 import br.guaranalabs.leitura_android.library.di.libraryModule
+import br.guaranalabs.leitura_android.reader.di.readerModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -11,7 +14,7 @@ class LeituraApp : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@LeituraApp)
-            modules(libraryModule)
+            modules(coreModule, libraryModule, importBookModule, readerModule)
         }
     }
 }
