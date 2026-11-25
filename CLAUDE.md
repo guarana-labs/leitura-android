@@ -1,15 +1,22 @@
 # Leitura (Android)
 
-Native Android client for Leitura, the book-reading app whose web version lives in
-`C:\Users\gabri\Documents\Dev\leitura` (React + Supabase). Same product, same backend: when a
-feature already exists on the web, read how it works there first.
+Android version of Leitura, the book-reading app whose web version lives in
+`C:\Users\gabri\Documents\Dev\leitura` (React + Supabase). Same product, but this app is
+**fully offline**: no accounts, no backend, no Supabase. The user imports EPUB files (PDF later),
+the app extracts the text on the device and stores everything locally.
+
+When a feature already exists on the web, read how it works there first, then make it feel like
+an Android app rather than copying the site: Material 3 components, bottom sheets instead of
+dropdowns and dialogs where it fits, swipe gestures, FABs, collapsing top bars, edge-to-edge,
+immersive reading, haptics, predictive back.
 
 The interface is in Brazilian Portuguese. Code, comments and commits are in English.
 
 ## Stack
 
 Kotlin, Jetpack Compose (Material 3), type-safe Navigation Compose, Koin for DI,
-kotlinx.serialization. Versions live in `gradle/libs.versions.toml`, grouped into bundles
+kotlinx.serialization. Local storage will be Room (not added yet: the screens use
+`MockBookRepository` until then). Versions live in `gradle/libs.versions.toml`, grouped into bundles
 (`libs.bundles.compose`, `libs.bundles.koin`). Add new libraries there, never inline in
 `app/build.gradle.kts`. Add a library only when a feature needs it.
 
@@ -23,11 +30,13 @@ MVVM with MVI-style actions and events, organized by feature with clean layers:
 br.guaranalabs.leitura_android/
 ├── LeituraApp.kt            Application, starts Koin with every feature module
 ├── MainActivity.kt          Only sets the theme and NavigationRoot
-├── core/
-│   ├── domain/util/         Result, Error (shared by all features)
+├── core/                    Shared by all features
+│   ├── data/mock/           MockBooks (sample library for previews) and MockBookRepository
+│   ├── di/                  coreModule (repositories)
+│   ├── domain/              Book, BookPage, BookLanguage, BookRepository, Result, Error
 │   ├── navigation/          Route (sealed, @Serializable) and NavigationRoot (NavHost)
-│   └── presentation/util/   ObserveAsEvents and other UI helpers
-├── <feature>/               e.g. library, reader, auth
+│   └── presentation/        components/ (BookCover, BookProgress...) and util/ (ObserveAsEvents, format)
+├── <feature>/               library (library, book_detail, edit_book), import_book, reader
 │   ├── data/                Repository implementations, DTOs, Room entities/DAOs, mappers
 │   ├── domain/              Models and repository interfaces (no Android/framework code)
 │   ├── di/                  <feature>Module (Koin)
@@ -56,7 +65,14 @@ Rules:
   `Result<T, SomeError>` and are consumed with `.onSuccess { }` / `.onError { }`.
   Streams from the database are `Flow`.
 - **Mappers** are extension functions: `XEntity.toX()`, `X.toXEntity()`.
-- **Strings** go in `res/values/strings.xml`, never hardcoded in composables.
+- **Strings** go in `res/values/strings.xml`, never hardcoded in composables. Counts use `<plurals>`.
+- **Previews**: every screen and component has `@PreviewLightDark` previews fed by `MockBooks`, so the
+  whole UI can be checked in Android Studio without running the app.
+- **Icons** are Material vector drawables in `res/drawable` (no icons library).
+- **Fonts** are bundled variable fonts in `res/font` (offline app), declared in `ui/theme/Fonts.kt`.
+  Two roles, never mixed: the interface is set in **Geist** (through `Typography`, so use
+  `MaterialTheme.typography`, not a `fontFamily`); the reader's text uses the user's reading font
+  (`ReaderFont`: Geist, Literata or Atkinson Hyperlegible Next).
 - **Logging**: `Log.d(TAG, "functionOrAction | message")` with `private const val TAG = "ClassName"`.
 - Composable parameters: required first, then `modifier: Modifier = Modifier`, then optional ones.
   Trailing commas in multi-line parameter lists.
