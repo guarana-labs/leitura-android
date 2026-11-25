@@ -5,11 +5,11 @@ package br.guaranalabs.leitura_android.core.domain.model
  * so the list reads the same whatever the UI language is. [OTHER] has no native name:
  * its label is a UI string ("Outros").
  */
-enum class BookLanguage(val code: String, val nativeName: String?, val flag: String) {
-    PT_BR("pt-BR", "Brasileiro", "🇧🇷"),
-    EN("en", "English", "🇬🇧"),
-    DE("de", "Deutsch", "🇩🇪"),
-    OTHER("other", null, "🌐");
+enum class BookLanguage(val code: String, val nativeName: String?) {
+    PT_BR("pt-BR", "Brasileiro"),
+    EN("en", "English"),
+    DE("de", "Deutsch"),
+    OTHER("other", null);
 
     companion object {
         val DEFAULT = EN

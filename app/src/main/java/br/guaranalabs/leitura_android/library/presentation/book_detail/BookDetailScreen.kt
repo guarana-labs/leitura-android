@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -48,6 +49,7 @@ import br.guaranalabs.leitura_android.core.domain.model.Book
 import br.guaranalabs.leitura_android.core.presentation.components.BookCover
 import br.guaranalabs.leitura_android.core.presentation.components.BookProgress
 import br.guaranalabs.leitura_android.core.presentation.components.DeleteBookDialog
+import br.guaranalabs.leitura_android.core.presentation.components.LanguageFlag
 import br.guaranalabs.leitura_android.core.presentation.components.PageIndexItem
 import br.guaranalabs.leitura_android.core.presentation.components.label
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
@@ -256,8 +258,18 @@ private fun BookHeader(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(4.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    LanguageFlag(book.language, Modifier.size(14.dp))
+                    Text(
+                        text = book.language.label(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 val facts = listOf(
-                    "${book.language.flag} ${book.language.label()}",
                     pluralStringResource(R.plurals.book_pages, book.totalPages, formatNumber(book.totalPages)),
                     pluralStringResource(R.plurals.book_words, book.totalWords, formatNumber(book.totalWords)),
                     stringResource(R.string.book_added_at, formatDate(book.createdAt)),

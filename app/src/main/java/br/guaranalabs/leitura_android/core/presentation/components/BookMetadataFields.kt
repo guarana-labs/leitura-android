@@ -2,20 +2,25 @@
 
 package br.guaranalabs.leitura_android.core.presentation.components
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -81,7 +86,8 @@ fun BookMetadataFields(
                     FilterChip(
                         selected = option == language,
                         onClick = { onLanguageChange(option) },
-                        label = { Text("${option.flag}  ${option.label()}") },
+                        label = { Text(option.label()) },
+                        leadingIcon = { LanguageFlag(option, Modifier.size(FilterChipDefaults.IconSize)) },
                     )
                 }
             }
@@ -103,6 +109,27 @@ fun BookMetadataFields(
 
 @Composable
 fun BookLanguage.label(): String = nativeName ?: stringResource(R.string.language_other)
+
+/** Round flag of the language (a globe for "Outros"). Decorative: the name is always shown next to it. */
+@Composable
+fun LanguageFlag(
+    language: BookLanguage,
+    modifier: Modifier = Modifier,
+) {
+    Image(
+        painter = painterResource(language.flagRes),
+        contentDescription = null,
+        modifier = modifier,
+    )
+}
+
+private val BookLanguage.flagRes: Int
+    @DrawableRes get() = when (this) {
+        BookLanguage.PT_BR -> R.drawable.flag_br
+        BookLanguage.EN -> R.drawable.flag_gb
+        BookLanguage.DE -> R.drawable.flag_de
+        BookLanguage.OTHER -> R.drawable.flag_other
+    }
 
 @PreviewLightDark
 @Composable
