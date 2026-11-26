@@ -1,12 +1,20 @@
 package br.guaranalabs.leitura_android.core.di
 
-import br.guaranalabs.leitura_android.core.data.mock.MockBookRepository
+import androidx.room.Room
+import br.guaranalabs.leitura_android.core.data.local.CoverStorage
+import br.guaranalabs.leitura_android.core.data.local.LeituraDatabase
+import br.guaranalabs.leitura_android.core.data.repository.RoomBookRepository
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val coreModule = module {
-    // TODO: Replace with the Room implementation once books are stored on the device.
-    singleOf(::MockBookRepository).bind<BookRepository>()
+    single {
+        Room.databaseBuilder(androidContext(), LeituraDatabase::class.java, LeituraDatabase.NAME).build()
+    }
+    single { get<LeituraDatabase>().bookDao }
+    singleOf(::CoverStorage)
+    singleOf(::RoomBookRepository).bind<BookRepository>()
 }

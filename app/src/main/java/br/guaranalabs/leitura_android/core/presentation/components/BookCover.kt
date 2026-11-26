@@ -1,5 +1,6 @@
 package br.guaranalabs.leitura_android.core.presentation.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -46,18 +49,20 @@ private val coverInk = Color(0xFFF5F1E8)
 fun bookCoverColor(title: String): Color = coverColors[title.hashCode().absoluteValue % coverColors.size]
 
 /**
- * Book cover at a fixed 2:3 ratio. Until real covers are extracted from the EPUB, it draws one
- * from the title and author, like a cloth-bound book.
+ * Book cover at a fixed 2:3 ratio: the image at [coverPath], or, for books without one (and while
+ * it loads), a cover drawn from the title and author, like a cloth-bound book.
  */
 @Composable
 fun BookCover(
     title: String,
     author: String?,
     modifier: Modifier = Modifier,
+    coverPath: String? = null,
     elevation: Boolean = true,
 ) {
     val shape = RoundedCornerShape(6.dp)
     val color = bookCoverColor(title)
+    val image by rememberCoverImage(coverPath)
 
     BoxWithConstraints(
         modifier = modifier
@@ -70,6 +75,16 @@ fun BookCover(
         val width = maxWidth
         // Very small covers (list rows) only show the colour and the spine.
         val showText = width >= 56.dp
+
+        image?.let { bitmap ->
+            Image(
+                bitmap = bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            return@BoxWithConstraints
+        }
 
         Row(Modifier.fillMaxSize()) {
             // Spine shadow on the left edge.

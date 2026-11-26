@@ -98,7 +98,7 @@ private fun PagePreviewPagerPreview() {
     LeituraTheme {
         Surface {
             PagePreviewPager(
-                pages = paginate(MockBooks.englishParagraphs + MockBooks.englishParagraphs, 150),
+                pages = paginate(listOf(MockBooks.englishParagraphs + MockBooks.englishParagraphs), 150),
                 modifier = Modifier.padding(vertical = 16.dp),
             )
         }

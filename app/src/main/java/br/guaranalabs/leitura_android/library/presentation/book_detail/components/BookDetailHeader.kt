@@ -74,10 +74,10 @@ fun BookDetailHeader(
                 }
             },
     ) {
-        // TODO: Use the real cover once covers are extracted from the EPUB (generated cover for now).
         BookCover(
             title = book.title,
             author = book.author,
+            coverPath = book.coverPath,
             elevation = false,
             modifier = Modifier
                 .matchParentSize()
@@ -107,6 +107,7 @@ fun BookDetailHeader(
             BookCover(
                 title = book.title,
                 author = book.author,
+                coverPath = book.coverPath,
                 elevation = false,
                 modifier = Modifier
                     .width(168.dp)

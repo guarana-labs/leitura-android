@@ -2,10 +2,9 @@ package br.guaranalabs.leitura_android.import_book.presentation.import_book
 
 import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
 import br.guaranalabs.leitura_android.core.domain.util.countWords
+import br.guaranalabs.leitura_android.import_book.domain.ImportError
 import br.guaranalabs.leitura_android.import_book.domain.MAX_WORDS_PER_PAGE
 import br.guaranalabs.leitura_android.import_book.domain.MIN_WORDS_PER_PAGE
-
-enum class ImportError { UNSUPPORTED, PROTECTED, NO_TEXT, UNREADABLE }
 
 /** What was extracted from the file, plus the details the user can still change. */
 data class ImportDraft(
@@ -15,15 +14,17 @@ data class ImportDraft(
     val description: String,
     val language: BookLanguage,
     val wordsPerPage: Int,
-    val paragraphs: List<String>,
+    /** The text, one list of paragraphs per section (chapter file). */
+    val sections: List<List<String>>,
+    /** Prepared cover in the cache; null shows a generated cover. */
+    val coverPath: String?,
     val imageCount: Int,
     /** Comics and picture books: their text may not split well into paragraphs. */
     val isFixedLayout: Boolean,
-    /** [paragraphs] split by [wordsPerPage]. */
+    /** [sections] split by [wordsPerPage]. */
     val pages: List<List<String>>,
 ) {
-    val totalWords: Int
-        get() = paragraphs.sumOf(::countWords)
+    val totalWords: Int = sections.sumOf { section -> section.sumOf(::countWords) }
 
     val canDecreaseWordsPerPage: Boolean
         get() = wordsPerPage > MIN_WORDS_PER_PAGE

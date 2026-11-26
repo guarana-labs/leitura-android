@@ -232,7 +232,7 @@ private fun ImportBookScreenExtractingPreview() {
 @PreviewLightDark
 @Composable
 private fun ImportBookScreenReviewPreview() {
-    val paragraphs = List(10) { MockBooks.englishParagraphs }.flatten()
+    val sections = List(3) { List(4) { MockBooks.englishParagraphs }.flatten() }
     LeituraTheme {
         ImportBookScreen(
             state = ImportBookState(
@@ -244,10 +244,11 @@ private fun ImportBookScreenReviewPreview() {
                         description = "",
                         language = BookLanguage.EN,
                         wordsPerPage = 400,
-                        paragraphs = paragraphs,
+                        sections = sections,
+                        coverPath = null,
                         imageCount = 0,
                         isFixedLayout = false,
-                        pages = paginate(paragraphs, 400),
+                        pages = paginate(sections, 400),
                     ),
                 ),
             ),

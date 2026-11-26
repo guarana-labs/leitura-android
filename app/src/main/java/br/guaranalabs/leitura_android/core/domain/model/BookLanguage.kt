@@ -14,6 +14,9 @@ enum class BookLanguage(val code: String, val nativeName: String?) {
     companion object {
         val DEFAULT = EN
 
+        /** The language saved as [code]; [OTHER] for codes this version doesn't know. */
+        fun fromCode(code: String): BookLanguage = entries.find { it.code == code } ?: OTHER
+
         /** Maps a language tag from a file ("pt", "pt-BR", "de-DE", "fr") to a book language. */
         fun fromTag(tag: String?): BookLanguage {
             if (tag.isNullOrBlank()) return DEFAULT

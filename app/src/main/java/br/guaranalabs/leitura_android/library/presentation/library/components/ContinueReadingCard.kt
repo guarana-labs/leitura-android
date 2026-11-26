@@ -49,6 +49,7 @@ fun ContinueReadingCard(
             BookCover(
                 title = book.title,
                 author = book.author,
+                coverPath = book.coverPath,
                 modifier = Modifier.width(72.dp),
             )
             Column(

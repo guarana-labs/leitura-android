@@ -59,6 +59,7 @@ fun ImportReviewContent(
         BookCover(
             title = draft.title.ifBlank { draft.fileName },
             author = draft.author.ifBlank { null },
+            coverPath = draft.coverPath,
             modifier = Modifier
                 .width(132.dp)
                 .align(Alignment.CenterHorizontally),
@@ -179,7 +180,7 @@ private fun FixedLayoutNote(modifier: Modifier = Modifier) {
 @PreviewLightDark
 @Composable
 private fun ImportReviewContentPreview() {
-    val paragraphs = List(10) { MockBooks.englishParagraphs }.flatten()
+    val sections = listOf(List(10) { MockBooks.englishParagraphs }.flatten())
     LeituraTheme {
         Surface {
             ImportReviewContent(
@@ -190,10 +191,11 @@ private fun ImportReviewContentPreview() {
                     description = "",
                     language = BookLanguage.EN,
                     wordsPerPage = 400,
-                    paragraphs = paragraphs,
+                    sections = sections,
+                    coverPath = null,
                     imageCount = 42,
                     isFixedLayout = true,
-                    pages = paginate(paragraphs, 400),
+                    pages = paginate(sections, 400),
                 ),
                 showErrors = false,
                 onAction = {},
