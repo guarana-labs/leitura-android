@@ -3,7 +3,7 @@ package br.guaranalabs.leitura_android.import_book.domain
 import br.guaranalabs.leitura_android.core.domain.util.countWords
 
 const val MIN_WORDS_PER_PAGE = 50
-const val MAX_WORDS_PER_PAGE = 5000
+const val MAX_WORDS_PER_PAGE = 2000
 const val DEFAULT_WORDS_PER_PAGE = 400
 
 /** Paragraphs longer than this many pages are cut at sentence ends, so one page isn't endless. */
