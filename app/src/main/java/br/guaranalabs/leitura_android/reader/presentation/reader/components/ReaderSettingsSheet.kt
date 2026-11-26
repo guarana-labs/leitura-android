@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,6 +66,8 @@ fun ReaderSettingsSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = { onAction(ReaderAction.OnDismissSettings) },
+        // Open all the way: half-open, the last sections were hidden below the fold.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         scrimColor = Color.Transparent,
     ) {
         ReaderSettingsContent(state = state, onAction = onAction)
@@ -77,9 +82,25 @@ private fun ReaderSettingsContent(
     Column(
         verticalArrangement = Arrangement.spacedBy(24.dp),
         modifier = Modifier
+            // Small phones or large system fonts: the sheet scrolls instead of cutting sections off.
+            .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
             .padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
     ) {
+        // Theme first: it's the setting changed most often (day / night).
+        Column {
+            SectionTitle(stringResource(R.string.reader_theme))
+            Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+                ReaderTheme.entries.forEach { theme ->
+                    ThemeOption(
+                        theme = theme,
+                        isSelected = theme == state.theme,
+                        onClick = { onAction(ReaderAction.OnThemeSelected(theme)) },
+                    )
+                }
+            }
+        }
+
         // Text size
         Column {
             SectionTitle(stringResource(R.string.reader_text_size))
@@ -132,20 +153,6 @@ private fun ReaderSettingsContent(
                     isSelected = font == state.font,
                     onClick = { onAction(ReaderAction.OnFontSelected(font)) },
                 )
-            }
-        }
-
-        // Theme
-        Column {
-            SectionTitle(stringResource(R.string.reader_theme))
-            Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
-                ReaderTheme.entries.forEach { theme ->
-                    ThemeOption(
-                        theme = theme,
-                        isSelected = theme == state.theme,
-                        onClick = { onAction(ReaderAction.OnThemeSelected(theme)) },
-                    )
-                }
             }
         }
     }
