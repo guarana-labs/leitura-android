@@ -1,0 +1,19 @@
+<!-- Round flat flag of Brazil. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#6DA544"
+        android:pathData="M12,0a12,12 0,1 1,0 24a12,12 0,1 1,0 -24z" />
+    <path
+        android:fillColor="#FFDA44"
+        android:pathData="M12,4.7L21.9,12L12,19.3L2.1,12z" />
+    <path
+        android:fillColor="#0052B4"
+        android:pathData="M12,7.8a4.2,4.2 0,1 1,0 8.4a4.2,4.2 0,1 1,0 -8.4z" />
+    <path
+        android:fillColor="#F0F0F0"
+        android:pathData="M7.95,11.1C10.5,10.6 13.6,11.2 16.05,12.9L15.75,13.85C13.5,12.2 10.6,11.7 7.85,12.15z" />
+</vector>

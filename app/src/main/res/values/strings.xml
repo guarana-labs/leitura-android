@@ -1,9 +1,109 @@
 <resources>
     <string name="app_name">Leitura</string>
 
+    <!-- Common -->
+    <string name="common_back">Voltar</string>
+    <string name="common_close">Fechar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_more_options">Mais opções</string>
+    <string name="common_optional">(opcional)</string>
+    <string name="common_unknown_author">Autor desconhecido</string>
+    <string name="language_other">Outros</string>
+    <string name="page_label">Página %1$d</string>
+    <string name="page_of">Página %1$d de %2$d</string>
+
     <!-- Library -->
     <string name="library_title">Biblioteca</string>
+    <plurals name="library_book_count">
+        <item quantity="one">%1$d livro</item>
+        <item quantity="other">%1$d livros</item>
+    </plurals>
+    <string name="library_continue_reading">Continuar lendo</string>
+    <string name="library_all_books">Todos os livros</string>
+    <string name="library_show_grid">Ver em grade</string>
+    <string name="library_show_list">Ver em lista</string>
     <string name="library_empty_title">Sua biblioteca está vazia</string>
-    <string name="library_empty_description">Importe um PDF ou EPUB para começar a ler.</string>
+    <string name="library_empty_description">Importe um livro em EPUB. O texto é extraído e guardado neste aparelho.</string>
     <string name="library_import_book">Importar livro</string>
+    <string name="library_book_deleted">“%1$s” foi excluído.</string>
+
+    <!-- Books -->
+    <string name="book_progress_not_started">Não iniciado</string>
+    <string name="book_progress_finished">Concluído</string>
+    <string name="book_progress_percent">%1$d%%</string>
+    <string name="book_action_start">Começar a ler</string>
+    <string name="book_action_continue">Continuar lendo</string>
+    <string name="book_action_edit">Editar</string>
+    <string name="book_action_delete">Excluir</string>
+    <string name="book_delete_title">Excluir livro?</string>
+    <string name="book_delete_description">“%1$s” e todo o seu progresso de leitura serão excluídos permanentemente. Esta ação não pode ser desfeita.</string>
+    <string name="book_description">Descrição</string>
+    <string name="book_show_more">Mostrar mais</string>
+    <string name="book_show_less">Mostrar menos</string>
+    <string name="book_not_found">Livro não encontrado.</string>
+    <string name="book_added_at">Adicionado em %1$s</string>
+    <plurals name="book_pages">
+        <item quantity="one">%1$s página</item>
+        <item quantity="other">%1$s páginas</item>
+    </plurals>
+    <plurals name="book_words">
+        <item quantity="one">%1$s palavra</item>
+        <item quantity="other">%1$s palavras</item>
+    </plurals>
+    <string name="book_index_title">Índice</string>
+    <string name="book_index_reading">Lendo</string>
+
+    <!-- Book form (import and edit) -->
+    <string name="book_form_title">Título</string>
+    <string name="book_form_title_required">Informe o título.</string>
+    <string name="book_form_author">Autor</string>
+    <string name="book_form_language">Idioma</string>
+    <string name="book_form_description">Descrição</string>
+    <string name="book_form_change_cover">Trocar capa</string>
+
+    <!-- Edit book -->
+    <string name="edit_book_title">Editar livro</string>
+    <string name="edit_book_hint">O texto do livro não muda, apenas as informações.</string>
+    <string name="edit_book_save">Salvar</string>
+
+    <!-- Import -->
+    <string name="import_title">Importar livro</string>
+    <string name="import_select_title">Escolha um livro em EPUB</string>
+    <string name="import_select_description">O texto é extraído neste aparelho. Nada é enviado para a internet.</string>
+    <string name="import_choose_file">Escolher arquivo</string>
+    <string name="import_extracting">Extraindo o texto…</string>
+    <string name="import_save">Salvar livro</string>
+    <string name="import_saving">Salvando…</string>
+    <string name="import_words_per_page">Palavras por página</string>
+    <string name="import_words_per_page_hint">Entre %1$d e %2$d. Parágrafos nunca são cortados.</string>
+    <string name="import_decrease_words">Menos palavras por página</string>
+    <string name="import_increase_words">Mais palavras por página</string>
+    <string name="import_summary_pages">Páginas</string>
+    <string name="import_summary_words">Palavras</string>
+    <string name="import_summary_images">Imagens</string>
+    <string name="import_preview">Prévia</string>
+    <string name="import_preview_hint">Deslize para ver as outras páginas.</string>
+    <string name="import_fixed_layout">Este livro tem layout fixo (como quadrinhos e livros ilustrados). Ele pode não ficar bem dividido em parágrafos.</string>
+    <string name="import_error_unsupported">Escolha um arquivo EPUB.</string>
+    <string name="import_error_protected">Este arquivo é protegido (DRM) e não pode ser lido.</string>
+    <string name="import_error_no_text">Não encontramos texto neste arquivo.</string>
+    <string name="import_error_unreadable">Não foi possível ler este arquivo.</string>
+
+    <!-- Reader -->
+    <string name="reader_back">Voltar para o livro</string>
+    <string name="reader_settings">Ajustes de leitura</string>
+    <string name="reader_previous">Página anterior</string>
+    <string name="reader_next">Próxima página</string>
+    <string name="reader_end">Fim</string>
+    <string name="reader_text_size">Tamanho do texto</string>
+    <string name="reader_decrease_font">Diminuir texto</string>
+    <string name="reader_increase_font">Aumentar texto</string>
+    <string name="reader_font">Fonte</string>
+    <string name="reader_font_sans_hint">Sem serifa, limpa e moderna</string>
+    <string name="reader_font_serif_hint">Com serifa, feita para livros digitais</string>
+    <string name="reader_font_legible_hint">Máxima legibilidade, letras bem distintas</string>
+    <string name="reader_theme">Tema de leitura</string>
+    <string name="reader_theme_paper">Papel</string>
+    <string name="reader_theme_sepia">Sépia</string>
+    <string name="reader_theme_night">Noite</string>
 </resources>
