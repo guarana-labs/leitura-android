@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -30,7 +31,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
-import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
+import br.guaranalabs.leitura_android.reader.presentation.reader.components.KeepScreenOnEffect
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.ReaderBottomBar
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.ReaderIndexSheet
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.ReaderPageContent
@@ -72,8 +76,11 @@ fun ReaderScreen(
     onAction: (ReaderAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MaterialTheme(colorScheme = state.theme.colorScheme()) {
-        SystemBarsEffect(isVisible = state.isOverlayVisible, isDarkTheme = state.theme.isDark)
+    val theme = state.themeMode.resolve(isSystemDark = isSystemInDarkTheme())
+
+    MaterialTheme(colorScheme = theme.colorScheme()) {
+        SystemBarsEffect(isVisible = state.isOverlayVisible, isDarkTheme = theme.isDark)
+        KeepScreenOnEffect()
 
         Box(
             modifier = modifier
@@ -169,6 +176,8 @@ private fun ReaderPager(
             isLastPage = index == state.pages.lastIndex,
             fontSize = state.fontSize,
             font = state.font,
+            lineSpacing = state.lineSpacing,
+            margin = state.margin,
             contentPadding = contentPadding,
             onTap = { zone ->
                 when (zone) {
@@ -218,7 +227,9 @@ private fun ReaderScreenSepiaPreview() {
             pages = MockBooks.pagesFor(book),
             currentPage = 48,
             isOverlayVisible = false,
-            theme = ReaderTheme.SEPIA,
+            themeMode = ReaderThemeMode.SEPIA,
+            lineSpacing = ReaderLineSpacing.RELAXED,
+            margin = ReaderMargin.WIDE,
         ),
         onAction = {},
     )
@@ -234,7 +245,7 @@ private fun ReaderScreenNightPreview() {
             bookTitle = book.title,
             pages = MockBooks.pagesFor(book),
             currentPage = 1,
-            theme = ReaderTheme.NIGHT,
+            themeMode = ReaderThemeMode.NIGHT,
             fontSizeIndex = 3,
         ),
         onAction = {},

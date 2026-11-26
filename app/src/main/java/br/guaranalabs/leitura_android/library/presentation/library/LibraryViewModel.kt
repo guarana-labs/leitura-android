@@ -81,6 +81,10 @@ class LibraryViewModel(
                 }
             }
 
+            is LibraryAction.OnSearchQueryChanged -> {
+                _state.update { it.copy(searchQuery = action.query) }
+            }
+
             LibraryAction.OnImportClicked -> send(LibraryEvent.Navigate2ImportBook)
         }
     }

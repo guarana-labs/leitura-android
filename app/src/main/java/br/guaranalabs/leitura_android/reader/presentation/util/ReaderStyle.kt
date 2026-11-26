@@ -7,7 +7,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
 import br.guaranalabs.leitura_android.ui.theme.AtkinsonHyperlegible
 import br.guaranalabs.leitura_android.ui.theme.Geist
 import br.guaranalabs.leitura_android.ui.theme.Literata
@@ -50,11 +53,26 @@ val ReaderTheme.palette: ReaderPalette
         )
     }
 
-val ReaderTheme.labelRes: Int
+val ReaderThemeMode.labelRes: Int
     get() = when (this) {
-        ReaderTheme.PAPER -> R.string.reader_theme_paper
-        ReaderTheme.SEPIA -> R.string.reader_theme_sepia
-        ReaderTheme.NIGHT -> R.string.reader_theme_night
+        ReaderThemeMode.SYSTEM -> R.string.reader_theme_system
+        ReaderThemeMode.PAPER -> R.string.reader_theme_paper
+        ReaderThemeMode.SEPIA -> R.string.reader_theme_sepia
+        ReaderThemeMode.NIGHT -> R.string.reader_theme_night
+    }
+
+val ReaderLineSpacing.labelRes: Int
+    get() = when (this) {
+        ReaderLineSpacing.COMPACT -> R.string.reader_line_spacing_compact
+        ReaderLineSpacing.NORMAL -> R.string.reader_line_spacing_normal
+        ReaderLineSpacing.RELAXED -> R.string.reader_line_spacing_relaxed
+    }
+
+val ReaderMargin.labelRes: Int
+    get() = when (this) {
+        ReaderMargin.NARROW -> R.string.reader_margin_narrow
+        ReaderMargin.NORMAL -> R.string.reader_margin_normal
+        ReaderMargin.WIDE -> R.string.reader_margin_wide
     }
 
 /** The whole reader (bars and sheets too) takes the theme's colours, like the web's `html.reader-*`. */

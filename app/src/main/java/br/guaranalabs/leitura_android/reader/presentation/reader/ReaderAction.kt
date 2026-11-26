@@ -1,7 +1,9 @@
 package br.guaranalabs.leitura_android.reader.presentation.reader
 
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
-import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
 
 sealed interface ReaderAction {
     data object OnPageTapped : ReaderAction
@@ -17,7 +19,9 @@ sealed interface ReaderAction {
     data object OnFontSizeDecreased : ReaderAction
     data object OnFontSizeIncreased : ReaderAction
     data class OnFontSelected(val font: ReaderFont) : ReaderAction
-    data class OnThemeSelected(val theme: ReaderTheme) : ReaderAction
+    data class OnThemeSelected(val mode: ReaderThemeMode) : ReaderAction
+    data class OnLineSpacingSelected(val lineSpacing: ReaderLineSpacing) : ReaderAction
+    data class OnMarginSelected(val margin: ReaderMargin) : ReaderAction
 
     data object OnIndexClicked : ReaderAction
     data object OnDismissIndex : ReaderAction

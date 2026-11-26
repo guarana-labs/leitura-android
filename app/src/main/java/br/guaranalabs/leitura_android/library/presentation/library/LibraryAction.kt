@@ -15,5 +15,6 @@ sealed interface LibraryAction {
     data object OnDismissDelete : LibraryAction
 
     data object OnViewModeToggled : LibraryAction
+    data class OnSearchQueryChanged(val query: String) : LibraryAction
     data object OnImportClicked : LibraryAction
 }

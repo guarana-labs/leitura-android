@@ -59,6 +59,8 @@ class BookDetailViewModel(
 
             BookDetailAction.OnEditClicked -> send(BookDetailEvent.Navigate2EditBook(bookId))
 
+            is BookDetailAction.OnTabSelected -> _state.update { it.copy(selectedTab = action.tab) }
+
             BookDetailAction.OnDeleteClicked -> _state.update { it.copy(showDeleteDialog = true) }
             BookDetailAction.OnDismissDelete -> _state.update { it.copy(showDeleteDialog = false) }
             BookDetailAction.OnConfirmDelete -> {

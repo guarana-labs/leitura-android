@@ -15,6 +15,35 @@ enum class ReaderTheme(val isDark: Boolean) {
     NIGHT(isDark = true),
 }
 
+/** The theme the user picked: follow the phone (Papel by day, Noite at night) or a fixed one. */
+enum class ReaderThemeMode {
+    SYSTEM,
+    PAPER,
+    SEPIA,
+    NIGHT;
+
+    fun resolve(isSystemDark: Boolean): ReaderTheme = when (this) {
+        SYSTEM -> if (isSystemDark) ReaderTheme.NIGHT else ReaderTheme.PAPER
+        PAPER -> ReaderTheme.PAPER
+        SEPIA -> ReaderTheme.SEPIA
+        NIGHT -> ReaderTheme.NIGHT
+    }
+}
+
+/** Space between lines, as a multiple of the font size. */
+enum class ReaderLineSpacing(val multiplier: Float) {
+    COMPACT(1.4f),
+    NORMAL(1.65f),
+    RELAXED(1.9f),
+}
+
+/** Space on the left and right of the text, in dp. */
+enum class ReaderMargin(val horizontalDp: Int) {
+    NARROW(12),
+    NORMAL(24),
+    WIDE(40),
+}
+
 /** Reader font sizes in sp, smallest to largest. */
 val READER_FONT_SIZES = listOf(16, 18, 20, 22, 24)
 const val DEFAULT_FONT_SIZE_INDEX = 1

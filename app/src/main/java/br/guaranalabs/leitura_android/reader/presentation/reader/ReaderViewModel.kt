@@ -24,7 +24,7 @@ class ReaderViewModel(
 
     private val route = savedStateHandle.toRoute<Route.Reader>()
 
-    // TODO: Persist font, size and theme with DataStore (they are per device, like on the web).
+    // TODO: Persist font, size, theme, spacing and margins with DataStore (they are per device, like on the web).
     private val _state = MutableStateFlow(ReaderState())
     val state = _state.asStateFlow()
 
@@ -87,7 +87,9 @@ class ReaderViewModel(
                 if (it.canIncreaseFont) it.copy(fontSizeIndex = it.fontSizeIndex + 1) else it
             }
             is ReaderAction.OnFontSelected -> _state.update { it.copy(font = action.font) }
-            is ReaderAction.OnThemeSelected -> _state.update { it.copy(theme = action.theme) }
+            is ReaderAction.OnThemeSelected -> _state.update { it.copy(themeMode = action.mode) }
+            is ReaderAction.OnLineSpacingSelected -> _state.update { it.copy(lineSpacing = action.lineSpacing) }
+            is ReaderAction.OnMarginSelected -> _state.update { it.copy(margin = action.margin) }
 
             ReaderAction.OnIndexClicked -> _state.update { it.copy(showIndexSheet = true) }
             ReaderAction.OnDismissIndex -> _state.update { it.copy(showIndexSheet = false) }

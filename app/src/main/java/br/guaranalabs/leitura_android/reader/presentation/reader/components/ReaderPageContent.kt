@@ -29,6 +29,8 @@ import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.domain.model.BookPage
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
 import br.guaranalabs.leitura_android.reader.presentation.util.colorScheme
 import br.guaranalabs.leitura_android.reader.presentation.util.fontFamily
@@ -47,6 +49,8 @@ fun ReaderPageContent(
     font: ReaderFont,
     onTap: (TapZone) -> Unit,
     modifier: Modifier = Modifier,
+    lineSpacing: ReaderLineSpacing = ReaderLineSpacing.NORMAL,
+    margin: ReaderMargin = ReaderMargin.NORMAL,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     Box(
@@ -72,14 +76,14 @@ fun ReaderPageContent(
                 // About 65 characters per line on tablets; phones are narrower anyway.
                 .widthIn(max = (fontSize * 34).dp)
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+                .padding(horizontal = margin.horizontalDp.dp, vertical = 32.dp),
         ) {
             page.paragraphs.forEach { paragraph ->
                 Text(
                     text = paragraph,
                     fontFamily = font.fontFamily,
                     fontSize = fontSize.sp,
-                    lineHeight = 1.65.em,
+                    lineHeight = lineSpacing.multiplier.em,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
             }

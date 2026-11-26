@@ -26,6 +26,10 @@
     <string name="library_empty_description">Importe um livro em EPUB. O texto é extraído e guardado neste aparelho.</string>
     <string name="library_import_book">Importar livro</string>
     <string name="library_book_deleted">“%1$s” foi excluído.</string>
+    <string name="library_search_placeholder">Buscar por título ou autor</string>
+    <string name="library_search_clear">Limpar busca</string>
+    <string name="library_search_results">Resultados</string>
+    <string name="library_search_empty">Nenhum livro encontrado para “%1$s”.</string>
 
     <!-- Books -->
     <string name="book_progress_not_started">Não iniciado</string>
@@ -51,6 +55,9 @@
         <item quantity="other">%1$s palavras</item>
     </plurals>
     <string name="book_index_title">Índice</string>
+    <string name="book_tab_about">Sobre</string>
+    <string name="book_no_description">Este livro não tem descrição.</string>
+    <string name="book_progress_read">%1$d%% lido</string>
     <string name="book_index_reading">Lendo</string>
 
     <!-- Book form (import and edit) -->
@@ -106,4 +113,13 @@
     <string name="reader_theme_paper">Papel</string>
     <string name="reader_theme_sepia">Sépia</string>
     <string name="reader_theme_night">Noite</string>
+    <string name="reader_theme_system">Automático</string>
+    <string name="reader_line_spacing">Espaçamento entre linhas</string>
+    <string name="reader_line_spacing_compact">Compacto</string>
+    <string name="reader_line_spacing_normal">Normal</string>
+    <string name="reader_line_spacing_relaxed">Amplo</string>
+    <string name="reader_margin">Margens</string>
+    <string name="reader_margin_narrow">Estreitas</string>
+    <string name="reader_margin_normal">Normais</string>
+    <string name="reader_margin_wide">Largas</string>
 </resources>
