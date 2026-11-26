@@ -1,14 +1,12 @@
 package br.guaranalabs.leitura_android.reader.presentation.reader.components
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import br.guaranalabs.leitura_android.core.presentation.util.findActivity
 
 /**
  * Immersive reading: hides the status and navigation bars together with the reader's own bars,
@@ -44,10 +42,4 @@ fun SystemBarsEffect(
             controller.isAppearanceLightNavigationBars = wasLightNavigationBars
         }
     }
-}
-
-private tailrec fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
 }

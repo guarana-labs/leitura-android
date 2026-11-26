@@ -55,6 +55,9 @@
         <item quantity="other">%1$s palavras</item>
     </plurals>
     <string name="book_index_title">Índice</string>
+    <string name="book_tab_about">Sobre</string>
+    <string name="book_no_description">Este livro não tem descrição.</string>
+    <string name="book_progress_read">%1$d%% lido</string>
     <string name="book_index_reading">Lendo</string>
 
     <!-- Book form (import and edit) -->

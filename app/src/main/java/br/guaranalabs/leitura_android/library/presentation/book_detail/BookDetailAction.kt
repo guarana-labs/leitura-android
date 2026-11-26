@@ -5,6 +5,7 @@ sealed interface BookDetailAction {
     data object OnReadClicked : BookDetailAction
     data class OnPageClicked(val pageNumber: Int) : BookDetailAction
     data object OnEditClicked : BookDetailAction
+    data class OnTabSelected(val tab: BookDetailTab) : BookDetailAction
 
     data object OnDeleteClicked : BookDetailAction
     data object OnConfirmDelete : BookDetailAction

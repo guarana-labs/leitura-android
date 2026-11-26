@@ -42,6 +42,9 @@ private val coverColors = listOf(
 )
 private val coverInk = Color(0xFFF5F1E8)
 
+/** The colour of a book's generated cover, always the same for the same title. */
+fun bookCoverColor(title: String): Color = coverColors[title.hashCode().absoluteValue % coverColors.size]
+
 /**
  * Book cover at a fixed 2:3 ratio. Until real covers are extracted from the EPUB, it draws one
  * from the title and author, like a cloth-bound book.
@@ -54,7 +57,7 @@ fun BookCover(
     elevation: Boolean = true,
 ) {
     val shape = RoundedCornerShape(6.dp)
-    val color = coverColors[title.hashCode().absoluteValue % coverColors.size]
+    val color = bookCoverColor(title)
 
     BoxWithConstraints(
         modifier = modifier
