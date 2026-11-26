@@ -39,6 +39,7 @@ import br.guaranalabs.leitura_android.reader.presentation.reader.components.Read
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.SystemBarsEffect
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.TapZone
 import br.guaranalabs.leitura_android.reader.presentation.util.colorScheme
+import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -186,7 +187,7 @@ private fun ReaderPager(
 @Composable
 private fun ReaderScreenPreview() {
     val book = MockBooks.book
-    ReaderScreen(
+    ReaderPreview(
         state = ReaderState(
             isLoading = false,
             bookTitle = book.title,
@@ -198,11 +199,19 @@ private fun ReaderScreenPreview() {
     )
 }
 
+/** In the app the reader sits inside LeituraTheme (fonts and shapes); previews need it too. */
+@Composable
+private fun ReaderPreview(state: ReaderState, onAction: (ReaderAction) -> Unit) {
+    LeituraTheme {
+        ReaderScreen(state = state, onAction = onAction)
+    }
+}
+
 @Preview
 @Composable
 private fun ReaderScreenSepiaPreview() {
     val book = MockBooks.books[1]
-    ReaderScreen(
+    ReaderPreview(
         state = ReaderState(
             isLoading = false,
             bookTitle = book.title,
@@ -219,7 +228,7 @@ private fun ReaderScreenSepiaPreview() {
 @Composable
 private fun ReaderScreenNightPreview() {
     val book = MockBooks.books[2]
-    ReaderScreen(
+    ReaderPreview(
         state = ReaderState(
             isLoading = false,
             bookTitle = book.title,

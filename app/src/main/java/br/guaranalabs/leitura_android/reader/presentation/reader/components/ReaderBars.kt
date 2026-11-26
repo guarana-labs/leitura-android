@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
 import br.guaranalabs.leitura_android.reader.presentation.util.colorScheme
+import br.guaranalabs.leitura_android.ui.theme.Shapes
+import br.guaranalabs.leitura_android.ui.theme.Typography
 import kotlin.math.roundToInt
 
 /** Back to the book, the title, the index and the reading settings. */
@@ -149,7 +151,7 @@ fun ReaderBottomBar(
 @Preview
 @Composable
 private fun ReaderBarsPreview() {
-    MaterialTheme(colorScheme = ReaderTheme.PAPER.colorScheme()) {
+    MaterialTheme(colorScheme = ReaderTheme.PAPER.colorScheme(), typography = Typography, shapes = Shapes) {
         Column {
             ReaderTopBar(bookTitle = "Alice's Adventures in Wonderland", onBackClick = {}, onIndexClick = {}, onSettingsClick = {})
             ReaderBottomBar(

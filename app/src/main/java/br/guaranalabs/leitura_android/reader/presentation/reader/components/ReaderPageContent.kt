@@ -32,6 +32,8 @@ import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
 import br.guaranalabs.leitura_android.reader.presentation.util.colorScheme
 import br.guaranalabs.leitura_android.reader.presentation.util.fontFamily
+import br.guaranalabs.leitura_android.ui.theme.Shapes
+import br.guaranalabs.leitura_android.ui.theme.Typography
 
 /** Where a tap on the page landed: the edges turn the page, the middle shows or hides the bars. */
 enum class TapZone { PREVIOUS, CENTER, NEXT }
@@ -101,7 +103,7 @@ fun ReaderPageContent(
 @Preview
 @Composable
 private fun ReaderPageContentPreview() {
-    MaterialTheme(colorScheme = ReaderTheme.SEPIA.colorScheme()) {
+    MaterialTheme(colorScheme = ReaderTheme.SEPIA.colorScheme(), typography = Typography, shapes = Shapes) {
         ReaderPageContent(
             page = MockBooks.pagesFor(MockBooks.book).first(),
             isLastPage = true,

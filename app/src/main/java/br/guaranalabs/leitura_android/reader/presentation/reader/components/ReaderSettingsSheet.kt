@@ -54,6 +54,8 @@ import br.guaranalabs.leitura_android.reader.presentation.util.fontFamily
 import br.guaranalabs.leitura_android.reader.presentation.util.hintRes
 import br.guaranalabs.leitura_android.reader.presentation.util.labelRes
 import br.guaranalabs.leitura_android.reader.presentation.util.palette
+import br.guaranalabs.leitura_android.ui.theme.Shapes
+import br.guaranalabs.leitura_android.ui.theme.Typography
 
 /**
  * Text size, font and theme. Changes apply at once behind the sheet (which is not dimmed),
@@ -252,7 +254,7 @@ private fun ThemeOption(
 @Preview
 @Composable
 private fun ReaderSettingsContentPreview() {
-    MaterialTheme(colorScheme = ReaderTheme.PAPER.colorScheme()) {
+    MaterialTheme(colorScheme = ReaderTheme.PAPER.colorScheme(), typography = Typography, shapes = Shapes) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
             ReaderSettingsContent(state = ReaderState(isLoading = false), onAction = {})
         }
@@ -262,7 +264,7 @@ private fun ReaderSettingsContentPreview() {
 @Preview
 @Composable
 private fun ReaderSettingsContentNightPreview() {
-    MaterialTheme(colorScheme = ReaderTheme.NIGHT.colorScheme()) {
+    MaterialTheme(colorScheme = ReaderTheme.NIGHT.colorScheme(), typography = Typography, shapes = Shapes) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
             ReaderSettingsContent(
                 state = ReaderState(isLoading = false, theme = ReaderTheme.NIGHT, font = ReaderFont.SANS, fontSizeIndex = 3),
