@@ -113,4 +113,13 @@
     <string name="reader_theme_paper">Papel</string>
     <string name="reader_theme_sepia">Sépia</string>
     <string name="reader_theme_night">Noite</string>
+    <string name="reader_theme_system">Automático</string>
+    <string name="reader_line_spacing">Espaçamento entre linhas</string>
+    <string name="reader_line_spacing_compact">Compacto</string>
+    <string name="reader_line_spacing_normal">Normal</string>
+    <string name="reader_line_spacing_relaxed">Amplo</string>
+    <string name="reader_margin">Margens</string>
+    <string name="reader_margin_narrow">Estreitas</string>
+    <string name="reader_margin_normal">Normais</string>
+    <string name="reader_margin_wide">Largas</string>
 </resources>

@@ -26,6 +26,9 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -33,7 +36,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,7 +52,10 @@ import androidx.compose.ui.unit.sp
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
 import br.guaranalabs.leitura_android.reader.presentation.reader.ReaderAction
 import br.guaranalabs.leitura_android.reader.presentation.reader.ReaderState
 import br.guaranalabs.leitura_android.reader.presentation.util.colorScheme
@@ -92,12 +101,12 @@ private fun ReaderSettingsContent(
         // Theme first: it's the setting changed most often (day / night).
         Column {
             SectionTitle(stringResource(R.string.reader_theme))
-            Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
-                ReaderTheme.entries.forEach { theme ->
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                ReaderThemeMode.entries.forEach { mode ->
                     ThemeOption(
-                        theme = theme,
-                        isSelected = theme == state.theme,
-                        onClick = { onAction(ReaderAction.OnThemeSelected(theme)) },
+                        mode = mode,
+                        isSelected = mode == state.themeMode,
+                        onClick = { onAction(ReaderAction.OnThemeSelected(mode)) },
                     )
                 }
             }
@@ -144,6 +153,26 @@ private fun ReaderSettingsContent(
                     Text("A", fontSize = 22.sp)
                 }
             }
+        }
+
+        Column {
+            SectionTitle(stringResource(R.string.reader_line_spacing))
+            SegmentedOptions(
+                options = ReaderLineSpacing.entries,
+                selected = state.lineSpacing,
+                label = { stringResource(it.labelRes) },
+                onSelect = { onAction(ReaderAction.OnLineSpacingSelected(it)) },
+            )
+        }
+
+        Column {
+            SectionTitle(stringResource(R.string.reader_margin))
+            SegmentedOptions(
+                options = ReaderMargin.entries,
+                selected = state.margin,
+                label = { stringResource(it.labelRes) },
+                onSelect = { onAction(ReaderAction.OnMarginSelected(it)) },
+            )
         }
 
         // Font
@@ -215,12 +244,42 @@ private fun FontOption(
 }
 
 @Composable
+private fun <T> SegmentedOptions(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+) {
+    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = option == selected,
+                onClick = { onSelect(option) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                colors = SegmentedButtonDefaults.colors(
+                    activeContainerColor = MaterialTheme.colorScheme.onSurface,
+                    activeContentColor = MaterialTheme.colorScheme.surface,
+                ),
+                icon = {},
+                label = { Text(label(option)) },
+            )
+        }
+    }
+}
+
+@Composable
 private fun ThemeOption(
-    theme: ReaderTheme,
+    mode: ReaderThemeMode,
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    val palette = theme.palette
+    // "Automático" shows half Papel, half Noite.
+    val light = ReaderTheme.PAPER.palette
+    val dark = ReaderTheme.NIGHT.palette
+    val (background, foreground) = when (mode) {
+        ReaderThemeMode.SYSTEM -> splitBrush(light.background, dark.background) to splitBrush(light.foreground, dark.foreground)
+        else -> mode.resolve(isSystemDark = false).palette.let { SolidColor(it.background) to SolidColor(it.foreground) }
+    }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -238,18 +297,23 @@ private fun ThemeOption(
                     shape = CircleShape,
                 )
                 .padding(4.dp)
-                .background(palette.background, CircleShape),
+                .background(background, CircleShape),
         ) {
-            Text(text = "Aa", color = palette.foreground, fontSize = 18.sp, fontWeight = FontWeight.Medium)
+            Text(text = "Aa", style = TextStyle(brush = foreground), fontSize = 18.sp, fontWeight = FontWeight.Medium)
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = stringResource(theme.labelRes),
+            text = stringResource(mode.labelRes),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
         )
     }
 }
+
+/** Left half one colour, right half the other, with a hard edge in the middle. */
+private fun splitBrush(left: Color, right: Color): Brush = Brush.horizontalGradient(
+    0f to left, 0.5f to left, 0.5f to right, 1f to right,
+)
 
 @Preview
 @Composable
@@ -267,7 +331,14 @@ private fun ReaderSettingsContentNightPreview() {
     MaterialTheme(colorScheme = ReaderTheme.NIGHT.colorScheme(), typography = Typography, shapes = Shapes) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
             ReaderSettingsContent(
-                state = ReaderState(isLoading = false, theme = ReaderTheme.NIGHT, font = ReaderFont.SANS, fontSizeIndex = 3),
+                state = ReaderState(
+                    isLoading = false,
+                    themeMode = ReaderThemeMode.NIGHT,
+                    font = ReaderFont.SANS,
+                    fontSizeIndex = 3,
+                    lineSpacing = ReaderLineSpacing.RELAXED,
+                    margin = ReaderMargin.NARROW,
+                ),
                 onAction = {},
             )
         }

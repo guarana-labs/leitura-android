@@ -5,7 +5,9 @@ import br.guaranalabs.leitura_android.core.domain.model.PageSummary
 import br.guaranalabs.leitura_android.reader.domain.model.DEFAULT_FONT_SIZE_INDEX
 import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
-import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
 import kotlin.math.roundToInt
 
 data class ReaderState(
@@ -21,7 +23,9 @@ data class ReaderState(
 
     val fontSizeIndex: Int = DEFAULT_FONT_SIZE_INDEX,
     val font: ReaderFont = ReaderFont.SERIF,
-    val theme: ReaderTheme = ReaderTheme.PAPER,
+    val themeMode: ReaderThemeMode = ReaderThemeMode.SYSTEM,
+    val lineSpacing: ReaderLineSpacing = ReaderLineSpacing.NORMAL,
+    val margin: ReaderMargin = ReaderMargin.NORMAL,
 
     val showSettingsSheet: Boolean = false,
     val showIndexSheet: Boolean = false,
