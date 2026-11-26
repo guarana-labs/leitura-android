@@ -2,8 +2,10 @@
 
 package br.guaranalabs.leitura_android.library.presentation.library
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,13 +21,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -33,11 +34,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +51,7 @@ import br.guaranalabs.leitura_android.library.presentation.library.components.Co
 import br.guaranalabs.leitura_android.library.presentation.library.components.EmptyLibrary
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryGridItem
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryListItem
+import br.guaranalabs.leitura_android.library.presentation.library.components.LibrarySearchField
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -93,30 +95,43 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val gridState = rememberLazyGridState()
     // The FAB shrinks to an icon while scrolling down the library, so it covers fewer books.
     val isFabExpanded by remember { derivedStateOf { gridState.firstVisibleItemIndex == 0 } }
 
     Scaffold(
         topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.library_title)) },
-                actions = {
-                    if (state.books.isNotEmpty()) {
-                        val isGrid = state.viewMode == LibraryViewMode.GRID
-                        IconButton(onClick = { onAction(LibraryAction.OnViewModeToggled) }) {
-                            Icon(
-                                painter = painterResource(if (isGrid) R.drawable.view_list else R.drawable.grid_view),
-                                contentDescription = stringResource(
-                                    if (isGrid) R.string.library_show_list else R.string.library_show_grid,
-                                ),
-                            )
+            // Title and the grid/list toggle share one row; the search stays pinned right below them.
+            Column(modifier = Modifier.background(MaterialTheme.colorScheme.surface)) {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(R.string.library_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                        )
+                    },
+                    actions = {
+                        if (state.books.isNotEmpty()) {
+                            val isGrid = state.viewMode == LibraryViewMode.GRID
+                            IconButton(onClick = { onAction(LibraryAction.OnViewModeToggled) }) {
+                                Icon(
+                                    painter = painterResource(if (isGrid) R.drawable.view_list else R.drawable.grid_view),
+                                    contentDescription = stringResource(
+                                        if (isGrid) R.string.library_show_list else R.string.library_show_grid,
+                                    ),
+                                )
+                            }
                         }
-                    }
-                },
-                scrollBehavior = scrollBehavior,
-            )
+                    },
+                )
+                if (state.books.isNotEmpty()) {
+                    LibrarySearchField(
+                        query = state.searchQuery,
+                        onQueryChange = { onAction(LibraryAction.OnSearchQueryChanged(it)) },
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    )
+                }
+            }
         },
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -129,9 +144,7 @@ fun LibraryScreen(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        modifier = modifier
-            .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.fillMaxSize(),
     ) { innerPadding ->
         when {
             state.isLoading -> Box(
@@ -197,7 +210,8 @@ private fun LazyGridScope.libraryContent(
         Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)
     }
 
-    state.continueReading?.let { book ->
+    // While searching, only the matching books are shown.
+    if (!state.isSearching) state.continueReading?.let { book ->
         item(key = "continue-header", span = { GridItemSpan(maxLineSpan) }) {
             SectionHeader(text = stringResource(R.string.library_continue_reading), modifier = headerPadding)
         }
@@ -215,15 +229,29 @@ private fun LazyGridScope.libraryContent(
         }
     }
 
+    val books = state.visibleBooks
+
     item(key = "all-header", span = { GridItemSpan(maxLineSpan) }) {
         SectionHeader(
-            text = stringResource(R.string.library_all_books),
-            trailing = pluralStringResource(R.plurals.library_book_count, state.books.size, state.books.size),
+            text = stringResource(if (state.isSearching) R.string.library_search_results else R.string.library_all_books),
+            trailing = pluralStringResource(R.plurals.library_book_count, books.size, books.size),
             modifier = headerPadding.padding(top = 8.dp),
         )
     }
 
-    items(state.books, key = { it.id }) { book ->
+    if (books.isEmpty()) {
+        item(key = "search-empty", span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                text = stringResource(R.string.library_search_empty, state.searchQuery.trim()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 48.dp),
+            )
+        }
+    }
+
+    items(books, key = { it.id }) { book ->
         when (state.viewMode) {
             LibraryViewMode.GRID -> LibraryGridItem(
                 book = book,
@@ -283,6 +311,17 @@ private fun LibraryScreenListPreview() {
     LeituraTheme {
         LibraryScreen(
             state = LibraryState(books = MockBooks.books, isLoading = false, viewMode = LibraryViewMode.LIST),
+            onAction = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun LibraryScreenSearchPreview() {
+    LeituraTheme {
+        LibraryScreen(
+            state = LibraryState(books = MockBooks.books, isLoading = false, searchQuery = "machado"),
             onAction = {},
         )
     }

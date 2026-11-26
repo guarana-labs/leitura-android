@@ -26,6 +26,10 @@
     <string name="library_empty_description">Importe um livro em EPUB. O texto é extraído e guardado neste aparelho.</string>
     <string name="library_import_book">Importar livro</string>
     <string name="library_book_deleted">“%1$s” foi excluído.</string>
+    <string name="library_search_placeholder">Buscar por título ou autor</string>
+    <string name="library_search_clear">Limpar busca</string>
+    <string name="library_search_results">Resultados</string>
+    <string name="library_search_empty">Nenhum livro encontrado para “%1$s”.</string>
 
     <!-- Books -->
     <string name="book_progress_not_started">Não iniciado</string>
