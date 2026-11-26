@@ -16,8 +16,8 @@ data class ReaderState(
     /** 1-based, like the page numbers shown to the user. */
     val currentPage: Int = 1,
 
-    /** Top and bottom bars (and the system bars). Hidden while reading, toggled by tapping the page. */
-    val isOverlayVisible: Boolean = true,
+    /** Top and bottom bars (and the system bars). Hidden when the reader opens, toggled by tapping the page. */
+    val isOverlayVisible: Boolean = false,
 
     val fontSizeIndex: Int = DEFAULT_FONT_SIZE_INDEX,
     val font: ReaderFont = ReaderFont.SERIF,
