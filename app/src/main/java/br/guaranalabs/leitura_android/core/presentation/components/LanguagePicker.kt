@@ -124,25 +124,39 @@ private fun LanguageOptions(
 @Composable
 fun BookLanguage.label(): String = nativeName ?: stringResource(R.string.language_other)
 
-/** Round flag of the language (a globe for "Outros"). Decorative: the name is always shown next to it. */
+/**
+ * Round flag of the language. "Outros" has no flag: a plain globe icon, in the muted text colour,
+ * since an unspecified language isn't worth drawing attention to. Decorative: the name is always
+ * shown next to it.
+ */
 @Composable
 fun LanguageFlag(
     language: BookLanguage,
     modifier: Modifier = Modifier,
 ) {
-    Image(
-        painter = painterResource(language.flagRes),
-        contentDescription = null,
-        modifier = modifier,
-    )
+    val flag = language.flagRes
+    if (flag == null) {
+        Icon(
+            painter = painterResource(R.drawable.language),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = modifier,
+        )
+    } else {
+        Image(
+            painter = painterResource(flag),
+            contentDescription = null,
+            modifier = modifier,
+        )
+    }
 }
 
-private val BookLanguage.flagRes: Int
+private val BookLanguage.flagRes: Int?
     @DrawableRes get() = when (this) {
         BookLanguage.PT_BR -> R.drawable.flag_br
         BookLanguage.EN -> R.drawable.flag_gb
         BookLanguage.DE -> R.drawable.flag_de
-        BookLanguage.OTHER -> R.drawable.flag_other
+        BookLanguage.OTHER -> null
     }
 
 @PreviewLightDark
