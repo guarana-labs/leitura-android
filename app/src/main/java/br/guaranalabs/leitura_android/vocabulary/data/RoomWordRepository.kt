@@ -5,6 +5,7 @@ import br.guaranalabs.leitura_android.core.data.local.WordDao
 import br.guaranalabs.leitura_android.core.data.local.WordEntity
 import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
 import br.guaranalabs.leitura_android.vocabulary.domain.model.SavedWord
+import br.guaranalabs.leitura_android.vocabulary.domain.model.WordEntry
 import br.guaranalabs.leitura_android.vocabulary.domain.model.WordStatus
 import br.guaranalabs.leitura_android.vocabulary.domain.repository.WordRepository
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,19 @@ class RoomWordRepository(
     override fun observeWords(language: BookLanguage): Flow<Map<String, SavedWord>> {
         return wordDao.observeWords(language.code).map { words ->
             words.associate { it.word to SavedWord(WordStatus.fromCode(it.status), it.meaning) }
+        }
+    }
+
+    override fun observeAllWords(): Flow<List<WordEntry>> {
+        return wordDao.observeAllWords().map { words ->
+            words.map {
+                WordEntry(
+                    language = BookLanguage.fromCode(it.language),
+                    word = it.word,
+                    saved = SavedWord(WordStatus.fromCode(it.status), it.meaning),
+                    updatedAt = it.updatedAt,
+                )
+            }
         }
     }
 

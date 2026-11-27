@@ -11,6 +11,9 @@ interface WordDao {
     @Query("SELECT * FROM words WHERE language = :language")
     fun observeWords(language: String): Flow<List<WordEntity>>
 
+    @Query("SELECT * FROM words ORDER BY updatedAt DESC")
+    fun observeAllWords(): Flow<List<WordEntity>>
+
     @Query("SELECT * FROM words WHERE language = :language AND word = :word")
     suspend fun getWord(language: String, word: String): WordEntity?
 

@@ -2,6 +2,7 @@ package br.guaranalabs.leitura_android.core.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -9,7 +10,9 @@ import br.guaranalabs.leitura_android.import_book.presentation.import_book.Impor
 import br.guaranalabs.leitura_android.library.presentation.book_detail.BookDetailScreenRoot
 import br.guaranalabs.leitura_android.library.presentation.edit_book.EditBookScreenRoot
 import br.guaranalabs.leitura_android.library.presentation.library.LibraryScreenRoot
+import br.guaranalabs.leitura_android.core.presentation.components.MainTab
 import br.guaranalabs.leitura_android.reader.presentation.reader.ReaderScreenRoot
+import br.guaranalabs.leitura_android.vocabulary.presentation.words.WordsScreenRoot
 
 @Composable
 fun NavigationRoot(modifier: Modifier = Modifier) {
@@ -26,7 +29,12 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                 onNavigateToReader = { bookId, page -> navController.navigate(Route.Reader(bookId, page)) },
                 onNavigateToEditBook = { navController.navigate(Route.EditBook(it)) },
                 onNavigateToImportBook = { navController.navigate(Route.ImportBook) },
+                onNavigateToSection = navController::navigateToSection,
             )
+        }
+
+        composable<Route.Words> {
+            WordsScreenRoot(onNavigateToSection = navController::navigateToSection)
         }
 
         composable<Route.BookDetail> {
@@ -56,5 +64,21 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
         composable<Route.Reader> {
             ReaderScreenRoot(onNavigateBack = { navController.navigateUp() })
         }
+    }
+}
+
+/**
+ * Switches main section (bottom navigation) the Android way: one copy of each section, its
+ * scroll and search kept when coming back, and the back button from any section returns to the library.
+ */
+private fun NavController.navigateToSection(tab: MainTab) {
+    val route = when (tab) {
+        MainTab.LIBRARY -> Route.Library
+        MainTab.WORDS -> Route.Words
+    }
+    navigate(route) {
+        popUpTo<Route.Library> { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 }

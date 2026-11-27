@@ -45,7 +45,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.presentation.components.DeleteBookDialog
-import br.guaranalabs.leitura_android.core.presentation.components.SearchField
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
 import br.guaranalabs.leitura_android.library.domain.LibraryViewMode
 import br.guaranalabs.leitura_android.library.presentation.library.components.BookActionsSheet
@@ -53,6 +52,9 @@ import br.guaranalabs.leitura_android.library.presentation.library.components.Co
 import br.guaranalabs.leitura_android.library.presentation.library.components.EmptyLibrary
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryGridItem
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryListItem
+import br.guaranalabs.leitura_android.core.presentation.components.MainNavigationBar
+import br.guaranalabs.leitura_android.core.presentation.components.MainTab
+import br.guaranalabs.leitura_android.core.presentation.components.SearchField
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -63,6 +65,7 @@ fun LibraryScreenRoot(
     onNavigateToReader: (bookId: String, pageNumber: Int) -> Unit,
     onNavigateToEditBook: (bookId: String) -> Unit,
     onNavigateToImportBook: () -> Unit,
+    onNavigateToSection: (MainTab) -> Unit,
     viewModel: LibraryViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -86,6 +89,12 @@ fun LibraryScreenRoot(
         state = state,
         onAction = viewModel::onAction,
         snackbarHostState = snackbarHostState,
+        bottomBar = {
+            MainNavigationBar(
+                selectedTab = MainTab.LIBRARY,
+                onTabSelected = onNavigateToSection,
+            )
+        },
     )
 }
 
@@ -95,6 +104,7 @@ fun LibraryScreen(
     onAction: (LibraryAction) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val gridState = rememberLazyGridState()
     // The FAB shrinks to an icon while scrolling down the library, so it covers fewer books.
@@ -146,6 +156,7 @@ fun LibraryScreen(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = bottomBar,
         modifier = modifier.fillMaxSize(),
     ) { innerPadding ->
         when {

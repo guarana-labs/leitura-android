@@ -123,6 +123,18 @@
     <string name="word_meaning">Seu significado</string>
     <string name="word_meaning_placeholder">Escreva com suas palavras…</string>
     <string name="word_save_meaning">Salvar significado</string>
+
+    <!-- Main navigation -->
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_words">Palavras</string>
+
+    <!-- Words screen -->
+    <string name="words_title">Palavras</string>
+    <string name="words_search_placeholder">Buscar palavra ou significado</string>
+    <string name="words_filter_all">Todas</string>
+    <string name="words_none_found">Nenhuma palavra encontrada.</string>
+    <string name="words_empty_title">Nenhuma palavra salva ainda</string>
+    <string name="words_empty_description">Ao ler um livro em inglês, toque em uma palavra para marcar o status ou anotar um significado. Ela aparece aqui.</string>
     <string name="reader_line_spacing">Espaçamento entre linhas</string>
     <string name="reader_line_spacing_compact">Compacto</string>
     <string name="reader_line_spacing_normal">Normal</string>
