@@ -91,12 +91,31 @@ fun WordParagraph(
                 }
             }
             .pointerInput(spans) {
+                val reach = TAP_REACH.toPx()
                 detectTapGestures { offset ->
-                    val word = boxes.firstOrNull { it.touch.contains(offset) }
+                    val word = wordAt(boxes, offset, reach)
                     if (word != null) onWordClick(word.span.text) else onBlankTap()
                 }
             },
     )
+}
+
+/** How far beside a word a tap still counts as that word (a fingertip is wider than a space). */
+private val TAP_REACH = 12.dp
+
+/**
+ * The word under [offset]: the one whose box contains it or, when the tap lands in a gap
+ * (a space, a comma, past the end of a line), the nearest word on the same line within [reach].
+ * Null only for taps clearly away from the text, which show or hide the bars.
+ */
+private fun wordAt(boxes: List<WordBox>, offset: Offset, reach: Float): WordBox? {
+    boxes.firstOrNull { it.touch.contains(offset) }?.let { return it }
+    return boxes
+        .filter { offset.y >= it.touch.top && offset.y < it.touch.bottom }
+        .map { box -> box to maxOf(box.touch.left - offset.x, offset.x - box.touch.right) }
+        .filter { (_, distance) -> distance <= reach }
+        .minByOrNull { (_, distance) -> distance }
+        ?.first
 }
 
 /**
