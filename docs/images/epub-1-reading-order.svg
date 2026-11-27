@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#F4D35E"/>
+    </marker>
+    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b919c"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">Move 1 · Which documents, in which order?</text>
+
+  <!-- Column 1: the zip -->
+  <text x="32" y="88" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">INSIDE THE ZIP</text>
+  <rect x="32" y="100" width="262" height="300" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13" fill="#e6e6e6">
+    <text x="48" y="130" fill="#8b919c">mimetype</text>
+    <rect x="42" y="144" width="200" height="24" rx="5" fill="#58C4DD" fill-opacity="0.16"/>
+    <text x="48" y="161" fill="#58C4DD">META-INF/container.xml</text>
+    <rect x="42" y="175" width="160" height="24" rx="5" fill="#F4D35E" fill-opacity="0.16"/>
+    <text x="48" y="192" fill="#F4D35E">OEBPS/content.opf</text>
+    <text x="48" y="223">OEBPS/nav.xhtml</text>
+    <text x="48" y="254">OEBPS/text/ch1.xhtml</text>
+    <text x="48" y="285">OEBPS/text/ch2.xhtml</text>
+    <text x="48" y="316">OEBPS/text/notes.xhtml</text>
+    <text x="48" y="347" fill="#8b919c">OEBPS/images/cover.jpg</text>
+    <text x="48" y="378" fill="#8b919c">OEBPS/images/map.png</text>
+  </g>
+
+  <!-- Arrow: container points to the OPF -->
+  <path d="M244 156 C 300 156, 300 190, 336 190" fill="none" stroke="#F4D35E" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="300" y="138" fill="#F4D35E" font-size="12" text-anchor="middle">"the book</text>
+  <text x="300" y="152" fill="#F4D35E" font-size="12" text-anchor="middle">is here"</text>
+
+  <!-- Column 2: the OPF -->
+  <text x="340" y="88" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">CONTENT.OPF</text>
+  <rect x="340" y="100" width="300" height="300" rx="12" fill="#1f2229" stroke="#F4D35E" stroke-opacity="0.6"/>
+  <text x="356" y="128" fill="#e6e6e6" font-size="13" font-weight="600">manifest</text>
+  <text x="430" y="128" fill="#8b919c" font-size="12">every file: id → path</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12.5" xml:space="preserve">
+    <text x="356" y="152" fill="#e6e6e6">nav</text><text x="392" y="152" fill="#e6e6e6">→ nav.xhtml</text><text x="580" y="152" fill="#FC6255">nav</text>
+    <text x="356" y="172" fill="#e6e6e6">c1</text><text x="392" y="172" fill="#e6e6e6">→ text/ch1.xhtml</text>
+    <text x="356" y="192" fill="#e6e6e6">c2</text><text x="392" y="192" fill="#e6e6e6">→ text/ch2.xhtml</text>
+    <text x="356" y="212" fill="#e6e6e6">n</text><text x="392" y="212" fill="#e6e6e6">→ text/notes.xhtml</text>
+    <text x="356" y="232" fill="#8b919c">cv</text><text x="392" y="232" fill="#8b919c">→ images/cover.jpg</text><text x="580" y="232" fill="#83C167">cover</text>
+    <text x="356" y="252" fill="#8b919c">map</text><text x="392" y="252" fill="#8b919c">→ images/map.png</text>
+  </g>
+  <line x1="356" y1="268" x2="624" y2="268" stroke="#2e323b"/>
+  <text x="356" y="294" fill="#e6e6e6" font-size="13" font-weight="600">spine</text>
+  <text x="404" y="294" fill="#8b919c" font-size="12">the reading order, by id</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="12.5" fill="#e6e6e6">
+    <text x="356" y="318">nav</text>
+    <text x="356" y="338">c1</text>
+    <text x="356" y="358">c2</text>
+    <text x="356" y="378">n</text><text x="390" y="378" fill="#FC6255">linear="no"</text>
+  </g>
+
+  <!-- Arrow to the result -->
+  <line x1="648" y1="250" x2="688" y2="250" stroke="#8b919c" stroke-width="2" marker-end="url(#arrowGrey)"/>
+
+  <!-- Column 3: reading order -->
+  <text x="696" y="88" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">READING ORDER</text>
+  <rect x="696" y="100" width="232" height="300" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+    <text x="714" y="142" fill="#8b919c">nav.xhtml</text>
+    <line x1="712" y1="138" x2="800" y2="138" stroke="#FC6255" stroke-width="2"/>
+    <text x="714" y="160" fill="#FC6255" font-size="11" font-family="ui-sans-serif, Segoe UI, Arial">table of contents, not text</text>
+
+    <text x="714" y="204" fill="#58C4DD" font-weight="700">1</text>
+    <text x="734" y="204" fill="#e6e6e6">ch1.xhtml</text>
+    <text x="714" y="246" fill="#58C4DD" font-weight="700">2</text>
+    <text x="734" y="246" fill="#e6e6e6">ch2.xhtml</text>
+
+    <text x="714" y="290" fill="#8b919c">notes.xhtml</text>
+    <line x1="712" y1="286" x2="812" y2="286" stroke="#FC6255" stroke-width="2"/>
+    <text x="714" y="308" fill="#FC6255" font-size="11" font-family="ui-sans-serif, Segoe UI, Arial">outside the reading flow</text>
+  </g>
+  <text x="714" y="352" fill="#8b919c" font-size="12">The cover image is set aside:</text>
+  <text x="714" y="370" fill="#8b919c" font-size="12">it becomes the book's cover.</text>
+
+  <text x="32" y="438" fill="#8b919c" font-size="13">Before any of this, a guard: if the zip has a META-INF/rights.xml, or encrypts anything other than fonts,</text>
+  <text x="32" y="456" fill="#8b919c" font-size="13">the text is locked (DRM) and the import stops with "protected".</text>
+</svg>

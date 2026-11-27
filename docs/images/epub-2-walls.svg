@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#F4D35E"/>
+    </marker>
+  </defs>
+  <rect width="960" height="500" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">Move 2 · Walls and a bucket</text>
+
+  <!-- The source -->
+  <rect x="32" y="66" width="896" height="40" rx="8" fill="#1f2229" stroke="#2e323b"/>
+  <text x="48" y="92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#F4D35E">&lt;div&gt;</tspan><tspan fill="#58C4DD">Loose text</tspan><tspan fill="#F4D35E">&lt;p&gt;</tspan><tspan fill="#58C4DD">First   line</tspan><tspan fill="#5CD0B3">&lt;br/&gt;</tspan><tspan fill="#58C4DD">second</tspan><tspan fill="#F4D35E">&lt;/p&gt;</tspan><tspan fill="#8b919c">&lt;script&gt;track()&lt;/script&gt;</tspan><tspan fill="#58C4DD">More text</tspan><tspan fill="#F4D35E">&lt;/div&gt;</tspan></text>
+
+  <text x="32" y="140" fill="#8b919c" font-size="13">Read left to right, like the parser walks the tree:</text>
+
+  <!-- The tape -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+    <!-- wall: <div> -->
+    <rect x="44" y="162" width="6" height="54" rx="3" fill="#F4D35E"/>
+    <text x="47" y="232" fill="#F4D35E" text-anchor="middle" font-size="11">&lt;div&gt;</text>
+
+    <rect x="62" y="172" width="104" height="34" rx="8" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD"/>
+    <text x="114" y="194" fill="#58C4DD" text-anchor="middle">Loose text</text>
+
+    <!-- wall: <p> -->
+    <rect x="178" y="162" width="6" height="54" rx="3" fill="#F4D35E"/>
+    <text x="181" y="232" fill="#F4D35E" text-anchor="middle" font-size="11">&lt;p&gt;</text>
+
+    <rect x="196" y="172" width="118" height="34" rx="8" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD"/>
+    <text x="255" y="194" fill="#58C4DD" text-anchor="middle" xml:space="preserve">First   line</text>
+
+    <rect x="324" y="172" width="56" height="34" rx="8" fill="#5CD0B3" fill-opacity="0.14" stroke="#5CD0B3"/>
+    <text x="352" y="194" fill="#5CD0B3" text-anchor="middle">&lt;br/&gt;</text>
+    <text x="352" y="232" fill="#5CD0B3" text-anchor="middle" font-size="11" font-family="ui-sans-serif, Segoe UI, Arial">= a space</text>
+
+    <rect x="390" y="172" width="72" height="34" rx="8" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD"/>
+    <text x="426" y="194" fill="#58C4DD" text-anchor="middle">second</text>
+
+    <!-- wall: </p> -->
+    <rect x="474" y="162" width="6" height="54" rx="3" fill="#F4D35E"/>
+    <text x="477" y="232" fill="#F4D35E" text-anchor="middle" font-size="11">&lt;/p&gt;</text>
+
+    <rect x="492" y="172" width="196" height="34" rx="8" fill="none" stroke="#8b919c" stroke-dasharray="4 4"/>
+    <text x="590" y="194" fill="#8b919c" text-anchor="middle">&lt;script&gt;…&lt;/script&gt;</text>
+    <line x1="500" y1="189" x2="680" y2="189" stroke="#FC6255" stroke-width="2"/>
+    <text x="590" y="232" fill="#FC6255" text-anchor="middle" font-size="11" font-family="ui-sans-serif, Segoe UI, Arial">never read</text>
+
+    <rect x="700" y="172" width="94" height="34" rx="8" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD"/>
+    <text x="747" y="194" fill="#58C4DD" text-anchor="middle">More text</text>
+
+    <!-- wall: </div> -->
+    <rect x="806" y="162" width="6" height="54" rx="3" fill="#F4D35E"/>
+    <text x="809" y="232" fill="#F4D35E" text-anchor="middle" font-size="11">&lt;/div&gt;</text>
+  </g>
+
+  <!-- Flushes -->
+  <g stroke="#F4D35E" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M181 240 C 181 290, 150 300, 150 330"/>
+    <path d="M477 240 C 477 290, 440 300, 440 330"/>
+    <path d="M809 240 C 809 290, 790 300, 790 330"/>
+  </g>
+  <text x="47" y="268" fill="#8b919c" font-size="12" text-anchor="middle">bucket empty:</text>
+  <text x="47" y="284" fill="#8b919c" font-size="12" text-anchor="middle">nothing</text>
+
+  <!-- Paragraphs out -->
+  <g font-size="14">
+    <rect x="70" y="336" width="160" height="56" rx="10" fill="#1f2229" stroke="#58C4DD"/>
+    <text x="86" y="358" fill="#8b919c" font-size="11" font-weight="600" letter-spacing="1">PARAGRAPH 1</text>
+    <text x="86" y="380" fill="#e6e6e6">Loose text</text>
+
+    <rect x="330" y="336" width="220" height="56" rx="10" fill="#1f2229" stroke="#58C4DD"/>
+    <text x="346" y="358" fill="#8b919c" font-size="11" font-weight="600" letter-spacing="1">PARAGRAPH 2</text>
+    <text x="346" y="380" fill="#e6e6e6">First line second</text>
+
+    <rect x="700" y="336" width="180" height="56" rx="10" fill="#1f2229" stroke="#58C4DD"/>
+    <text x="716" y="358" fill="#8b919c" font-size="11" font-weight="600" letter-spacing="1">PARAGRAPH 3</text>
+    <text x="716" y="380" fill="#e6e6e6">More text</text>
+  </g>
+
+  <!-- Legend -->
+  <g font-size="13">
+    <rect x="32" y="424" width="12" height="12" rx="2" fill="#F4D35E"/>
+    <text x="52" y="435" fill="#e6e6e6">Block element = a wall.</text>
+    <text x="290" y="435" fill="#8b919c">Hitting one (opening or closing) empties the bucket into a paragraph.</text>
+    <rect x="32" y="448" width="12" height="12" rx="2" fill="#58C4DD"/>
+    <text x="52" y="459" fill="#e6e6e6">Text pours into the bucket.</text>
+    <text x="290" y="459" fill="#8b919c">Inline tags (&lt;em&gt;, &lt;span&gt;, &lt;a&gt;) aren't walls: their text pours in too.</text>
+    <rect x="32" y="472" width="12" height="12" rx="2" fill="#5CD0B3"/>
+    <text x="52" y="483" fill="#e6e6e6">Spaces collapse to one.</text>
+    <text x="290" y="483" fill="#8b919c" xml:space="preserve">"First   line" → "First line"; invisible characters (soft hyphens…) are dropped.</text>
+  </g>
+</svg>

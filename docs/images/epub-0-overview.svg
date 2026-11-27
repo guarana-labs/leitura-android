@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b919c"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">From a file to pages, in four moves</text>
+
+  <!-- Station 1: the zip -->
+  <rect x="32" y="80" width="150" height="140" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <path d="M82 104 h36 l14 14 v52 h-50 z" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+  <path d="M118 104 v14 h14" fill="none" stroke="#e6e6e6" stroke-width="2"/>
+  <line x1="94" y1="132" x2="120" y2="132" stroke="#8b919c" stroke-width="2"/>
+  <line x1="94" y1="142" x2="120" y2="142" stroke="#8b919c" stroke-width="2"/>
+  <line x1="94" y1="152" x2="112" y2="152" stroke="#8b919c" stroke-width="2"/>
+  <text x="107" y="200" fill="#e6e6e6" font-size="14" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">book.epub</text>
+  <text x="107" y="248" fill="#8b919c" font-size="13" text-anchor="middle">a zip of web pages</text>
+
+  <!-- Station 2: reading order -->
+  <rect x="232" y="80" width="150" height="140" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+    <text x="252" y="118" fill="#58C4DD">1</text><text x="270" y="118" fill="#e6e6e6">ch1.xhtml</text>
+    <text x="252" y="146" fill="#58C4DD">2</text><text x="270" y="146" fill="#e6e6e6">ch2.xhtml</text>
+    <text x="252" y="174" fill="#58C4DD">3</text><text x="270" y="174" fill="#e6e6e6">ch3.xhtml</text>
+  </g>
+  <text x="307" y="248" fill="#8b919c" font-size="13" text-anchor="middle">which pages, in which order</text>
+
+  <!-- Station 3: blocks -->
+  <rect x="432" y="80" width="150" height="140" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <rect x="452" y="100" width="110" height="10" rx="3" fill="#58C4DD"/>
+  <rect x="452" y="118" width="84" height="10" rx="3" fill="#58C4DD"/>
+  <rect x="482" y="136" width="50" height="34" rx="3" fill="none" stroke="#F4D35E" stroke-width="2"/>
+  <path d="M488 164 l10 -12 l8 8 l6 -6 l12 10 z" fill="#F4D35E"/>
+  <rect x="452" y="178" width="100" height="10" rx="3" fill="#58C4DD"/>
+  <rect x="452" y="196" width="66" height="10" rx="3" fill="#58C4DD"/>
+  <text x="507" y="248" fill="#8b919c" font-size="13" text-anchor="middle">paragraphs and images</text>
+
+  <!-- Station 4: sections -->
+  <rect x="632" y="80" width="150" height="140" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <rect x="650" y="98" width="52" height="104" rx="6" fill="none" stroke="#83C167" stroke-width="2"/>
+  <rect x="658" y="108" width="36" height="7" rx="2" fill="#58C4DD"/>
+  <rect x="658" y="121" width="30" height="7" rx="2" fill="#58C4DD"/>
+  <rect x="658" y="134" width="36" height="7" rx="2" fill="#58C4DD"/>
+  <rect x="712" y="98" width="52" height="104" rx="6" fill="none" stroke="#83C167" stroke-width="2"/>
+  <rect x="720" y="108" width="36" height="7" rx="2" fill="#58C4DD"/>
+  <rect x="720" y="121" width="22" height="16" rx="2" fill="none" stroke="#F4D35E" stroke-width="1.5"/>
+  <rect x="720" y="143" width="36" height="7" rx="2" fill="#58C4DD"/>
+  <text x="707" y="248" fill="#8b919c" font-size="13" text-anchor="middle">one per chapter file</text>
+
+  <!-- Station 5: pages -->
+  <rect x="832" y="80" width="96" height="140" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <rect x="846" y="98" width="34" height="48" rx="3" fill="none" stroke="#e6e6e6" stroke-width="1.5"/>
+  <rect x="880" y="152" width="34" height="48" rx="3" fill="none" stroke="#e6e6e6" stroke-width="1.5"/>
+  <line x1="852" y1="108" x2="874" y2="108" stroke="#58C4DD" stroke-width="2"/>
+  <line x1="852" y1="116" x2="874" y2="116" stroke="#58C4DD" stroke-width="2"/>
+  <line x1="852" y1="124" x2="868" y2="124" stroke="#58C4DD" stroke-width="2"/>
+  <line x1="886" y1="162" x2="908" y2="162" stroke="#58C4DD" stroke-width="2"/>
+  <line x1="886" y1="170" x2="902" y2="170" stroke="#58C4DD" stroke-width="2"/>
+  <text x="880" y="248" fill="#8b919c" font-size="13" text-anchor="middle">pages</text>
+
+  <!-- Arrows and the move that each one is -->
+  <g stroke="#8b919c" stroke-width="2" marker-end="url(#arrow)">
+    <line x1="186" y1="150" x2="228" y2="150"/>
+    <line x1="386" y1="150" x2="428" y2="150"/>
+    <line x1="586" y1="150" x2="628" y2="150"/>
+    <line x1="786" y1="150" x2="828" y2="150"/>
+  </g>
+  <g font-size="13" font-weight="600" text-anchor="middle">
+    <text x="207" y="138" fill="#F4D35E">1</text>
+    <text x="407" y="138" fill="#F4D35E">2</text>
+    <text x="607" y="138" fill="#F4D35E">3</text>
+    <text x="807" y="138" fill="#F4D35E">4</text>
+  </g>
+  <g font-size="12" fill="#8b919c" text-anchor="middle">
+    <text x="207" y="176">find</text>
+    <text x="407" y="176">walk</text>
+    <text x="607" y="176">group</text>
+    <text x="807" y="176">fill</text>
+  </g>
+</svg>

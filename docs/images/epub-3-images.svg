@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#58C4DD"/>
+    </marker>
+    <marker id="arrowYellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#F4D35E"/>
+    </marker>
+    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b919c"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">Images wait in a second bucket</text>
+
+  <rect x="32" y="66" width="560" height="40" rx="8" fill="#1f2229" stroke="#2e323b"/>
+  <text x="48" y="92" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14"><tspan fill="#F4D35E">&lt;p&gt;</tspan><tspan fill="#58C4DD">A </tspan><tspan fill="#c792ea">&lt;img src="star.png"/&gt;</tspan><tspan fill="#58C4DD"> star inside.</tspan><tspan fill="#F4D35E">&lt;/p&gt;</tspan></text>
+
+  <!-- Tape -->
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+    <rect x="44" y="132" width="6" height="54" rx="3" fill="#F4D35E"/>
+    <text x="47" y="202" fill="#F4D35E" text-anchor="middle" font-size="11">&lt;p&gt;</text>
+    <rect x="62" y="142" width="48" height="34" rx="8" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD"/>
+    <text x="86" y="164" fill="#58C4DD" text-anchor="middle">A</text>
+    <rect x="122" y="138" width="112" height="42" rx="8" fill="#c792ea" fill-opacity="0.14" stroke="#c792ea"/>
+    <path d="M134 172 l10 -14 l8 8 l6 -6 l12 12 z" fill="#c792ea"/>
+    <text x="196" y="164" fill="#c792ea" text-anchor="middle">star</text>
+    <rect x="246" y="142" width="130" height="34" rx="8" fill="#58C4DD" fill-opacity="0.14" stroke="#58C4DD"/>
+    <text x="311" y="164" fill="#58C4DD" text-anchor="middle">star inside.</text>
+    <rect x="388" y="132" width="6" height="54" rx="3" fill="#F4D35E"/>
+    <text x="391" y="202" fill="#F4D35E" text-anchor="middle" font-size="11">&lt;/p&gt;</text>
+  </g>
+
+  <!-- Buckets -->
+  <path d="M86 180 C 86 230, 120 240, 130 262" fill="none" stroke="#58C4DD" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M311 180 C 311 230, 220 240, 200 262" fill="none" stroke="#58C4DD" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M178 182 C 178 220, 300 230, 330 262" fill="none" stroke="#c792ea" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowGrey)"/>
+
+  <rect x="62" y="268" width="210" height="70" rx="12" fill="#1f2229" stroke="#58C4DD"/>
+  <text x="78" y="290" fill="#8b919c" font-size="11" font-weight="600" letter-spacing="1">TEXT BUCKET</text>
+  <text x="78" y="318" fill="#e6e6e6" font-size="15">A star inside.</text>
+
+  <rect x="290" y="268" width="150" height="70" rx="12" fill="#1f2229" stroke="#c792ea"/>
+  <text x="306" y="290" fill="#8b919c" font-size="11" font-weight="600" letter-spacing="1">WAITING ROOM</text>
+  <path d="M308 326 l10 -14 l8 8 l6 -6 l12 12 z" fill="#c792ea"/>
+  <text x="356" y="322" fill="#e6e6e6" font-size="14">star.png</text>
+
+  <!-- At the wall: emit -->
+  <path d="M400 158 C 440 158, 470 192, 504 194" fill="none" stroke="#F4D35E" stroke-width="2" marker-end="url(#arrowYellow)"/>
+  <text x="446" y="222" fill="#F4D35E" font-size="12" text-anchor="middle">wall:</text>
+  <text x="446" y="238" fill="#F4D35E" font-size="12" text-anchor="middle">empty both</text>
+
+  <text x="512" y="150" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">OUT, IN THIS ORDER</text>
+  <rect x="512" y="164" width="200" height="60" rx="10" fill="#1f2229" stroke="#c792ea"/>
+  <text x="528" y="190" fill="#c792ea" font-size="13" font-weight="700">1</text>
+  <path d="M548 210 l10 -14 l8 8 l6 -6 l12 12 z" fill="#c792ea"/>
+  <text x="594" y="206" fill="#e6e6e6" font-size="14">image: star.png</text>
+  <rect x="512" y="236" width="200" height="60" rx="10" fill="#1f2229" stroke="#58C4DD"/>
+  <text x="528" y="262" fill="#58C4DD" font-size="13" font-weight="700">2</text>
+  <text x="548" y="278" fill="#e6e6e6" font-size="14">¶ A star inside.</text>
+  <text x="512" y="318" fill="#8b919c" font-size="11.5">An image inside a paragraph goes</text>
+  <text x="512" y="334" fill="#8b919c" font-size="11.5">right before it, so the sentence is</text>
+  <text x="512" y="350" fill="#8b919c" font-size="11.5">never cut around a picture.</text>
+
+  <!-- Filters -->
+  <rect x="736" y="132" width="192" height="206" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <text x="752" y="158" fill="#e6e6e6" font-size="13" font-weight="600">An image gets in only if</text>
+  <g font-size="12.5" fill="#e6e6e6">
+    <text x="752" y="188"><tspan fill="#83C167">✓ </tspan>it isn't inline data (data:)</text>
+    <text x="752" y="214"><tspan fill="#83C167">✓ </tspan>its file is in the zip</text>
+    <text x="752" y="240"><tspan fill="#83C167">✓ </tspan>it's an image type</text>
+    <text x="752" y="266"><tspan fill="#83C167">✓ </tspan>it isn't the cover</text>
+  </g>
+  <text x="752" y="298" fill="#8b919c" font-size="11.5">Its alt text is kept only when it</text>
+  <text x="752" y="314" fill="#8b919c" font-size="11.5">says something ("Imagem 3" or</text>
+  <text x="752" y="330" fill="#8b919c" font-size="11.5">"fig_03.jpg" don't).</text>
+
+  <text x="32" y="390" fill="#e6e6e6" font-size="14">A figure works the same way, with no special case:</text>
+  <text x="32" y="414" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13"><tspan fill="#F4D35E">&lt;figure&gt;</tspan><tspan fill="#c792ea">&lt;img src="map.png"/&gt;</tspan><tspan fill="#F4D35E">&lt;figcaption&gt;</tspan><tspan fill="#58C4DD">The map.</tspan><tspan fill="#F4D35E">&lt;/figcaption&gt;&lt;/figure&gt;</tspan></text>
+  <text x="32" y="442" fill="#8b919c" font-size="13">The map waits; the &lt;figcaption&gt; wall lets it out; then the caption becomes its paragraph → image, then "The map."</text>
+</svg>

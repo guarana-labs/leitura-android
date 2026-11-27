@@ -43,7 +43,8 @@ br.guaranalabs.leitura_android/
 │   ├── navigation/          Route (sealed, @Serializable) and NavigationRoot (NavHost)
 │   └── presentation/        components/ (BookCover, BookProgress...) and util/ (ObserveAsEvents, format)
 ├── <feature>/               library (library, book_detail, edit_book), import_book, reader
-│                            (import_book/data/epub: the EPUB parser, plain Kotlin + Jsoup, unit-tested)
+│                            (import_book/data/epub: the EPUB parser, plain Kotlin + Jsoup, unit-tested;
+│                             explained step by step in docs/epub-extraction.md — keep it in sync)
 │   ├── data/                Repository implementations, DTOs, Room entities/DAOs, mappers
 │   ├── domain/              Models and repository interfaces (no Android/framework code)
 │   ├── di/                  <feature>Module (Koin)
