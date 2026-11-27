@@ -2,6 +2,13 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
+}
+
+room {
+    // Exported schemas are committed, so future migrations can be written and tested against them.
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -45,6 +52,11 @@ dependencies {
 
         implementation(platform(koin.bom))
         implementation(bundles.koin)
+
+        implementation(bundles.room)
+        ksp(androidx.room.compiler)
+
+        implementation(jsoup)
 
         implementation(androidx.core.ktx)
         implementation(androidx.lifecycle.runtime.ktx)

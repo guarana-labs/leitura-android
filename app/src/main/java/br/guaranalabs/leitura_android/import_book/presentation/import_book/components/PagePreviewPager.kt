@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
+import br.guaranalabs.leitura_android.core.domain.model.BookPage
+import br.guaranalabs.leitura_android.core.domain.model.PageBlock
+import br.guaranalabs.leitura_android.core.domain.model.blocks
+import br.guaranalabs.leitura_android.core.presentation.components.BookImage
 import br.guaranalabs.leitura_android.import_book.domain.paginate
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 import br.guaranalabs.leitura_android.ui.theme.Literata
@@ -34,7 +38,7 @@ import br.guaranalabs.leitura_android.ui.theme.Literata
 /** Swipe through the pages before saving, to check how the text was extracted. */
 @Composable
 fun PagePreviewPager(
-    pages: List<List<String>>,
+    pages: List<BookPage>,
     modifier: Modifier = Modifier,
 ) {
     val pagerState = rememberPagerState { pages.size }
@@ -79,13 +83,16 @@ fun PagePreviewPager(
                     .verticalScroll(rememberScrollState())
                     .padding(20.dp),
             ) {
-                pages[index].forEach { paragraph ->
-                    Text(
-                        text = paragraph,
-                        fontFamily = Literata,
-                        fontSize = 15.sp,
-                        lineHeight = 24.sp,
-                    )
+                pages[index].blocks().forEach { block ->
+                    when (block) {
+                        is PageBlock.Paragraph -> Text(
+                            text = block.text,
+                            fontFamily = Literata,
+                            fontSize = 15.sp,
+                            lineHeight = 24.sp,
+                        )
+                        is PageBlock.Image -> BookImage(image = block.image)
+                    }
                 }
             }
         }
@@ -98,7 +105,7 @@ private fun PagePreviewPagerPreview() {
     LeituraTheme {
         Surface {
             PagePreviewPager(
-                pages = paginate(MockBooks.englishParagraphs + MockBooks.englishParagraphs, 150),
+                pages = paginate(listOf(MockBooks.englishParagraphs + MockBooks.englishParagraphs), 150),
                 modifier = Modifier.padding(vertical = 16.dp),
             )
         }

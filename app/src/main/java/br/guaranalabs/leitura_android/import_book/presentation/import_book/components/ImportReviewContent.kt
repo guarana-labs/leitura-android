@@ -36,6 +36,7 @@ import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
 import br.guaranalabs.leitura_android.core.presentation.components.BookCover
 import br.guaranalabs.leitura_android.core.presentation.components.BookMetadataFields
 import br.guaranalabs.leitura_android.core.presentation.util.formatNumber
+import br.guaranalabs.leitura_android.import_book.domain.SourceBlock
 import br.guaranalabs.leitura_android.import_book.domain.paginate
 import br.guaranalabs.leitura_android.import_book.presentation.import_book.ImportBookAction
 import br.guaranalabs.leitura_android.import_book.presentation.import_book.ImportDraft
@@ -59,6 +60,7 @@ fun ImportReviewContent(
         BookCover(
             title = draft.title.ifBlank { draft.fileName },
             author = draft.author.ifBlank { null },
+            coverPath = draft.coverPath,
             modifier = Modifier
                 .width(132.dp)
                 .align(Alignment.CenterHorizontally),
@@ -179,7 +181,7 @@ private fun FixedLayoutNote(modifier: Modifier = Modifier) {
 @PreviewLightDark
 @Composable
 private fun ImportReviewContentPreview() {
-    val paragraphs = List(10) { MockBooks.englishParagraphs }.flatten()
+    val sections = listOf(List(10) { MockBooks.englishParagraphs }.flatten().map(SourceBlock::Text))
     LeituraTheme {
         Surface {
             ImportReviewContent(
@@ -190,10 +192,10 @@ private fun ImportReviewContentPreview() {
                     description = "",
                     language = BookLanguage.EN,
                     wordsPerPage = 400,
-                    paragraphs = paragraphs,
-                    imageCount = 42,
+                    sections = sections,
+                    coverPath = null,
                     isFixedLayout = true,
-                    pages = paginate(paragraphs, 400),
+                    pages = paginate(sections, 400),
                 ),
                 showErrors = false,
                 onAction = {},

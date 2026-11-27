@@ -8,7 +8,7 @@ data class Book(
     val author: String?,
     val description: String?,
     val language: BookLanguage,
-    // TODO: Show the real cover once covers are extracted from the EPUB (generated cover for now).
+    /** Absolute path of the cover image; null shows a generated cover. */
     val coverPath: String?,
     val totalPages: Int,
     val totalWords: Int,

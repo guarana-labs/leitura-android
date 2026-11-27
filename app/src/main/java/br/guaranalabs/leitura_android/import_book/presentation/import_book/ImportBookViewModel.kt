@@ -3,27 +3,32 @@ package br.guaranalabs.leitura_android.import_book.presentation.import_book
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import br.guaranalabs.leitura_android.core.data.mock.MockBooks
-import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
+import br.guaranalabs.leitura_android.core.domain.model.NewBook
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
+import br.guaranalabs.leitura_android.core.domain.util.Result
+import br.guaranalabs.leitura_android.import_book.domain.BookFileReader
 import br.guaranalabs.leitura_android.import_book.domain.DEFAULT_WORDS_PER_PAGE
+import br.guaranalabs.leitura_android.import_book.domain.ImportError
 import br.guaranalabs.leitura_android.import_book.domain.MAX_WORDS_PER_PAGE
 import br.guaranalabs.leitura_android.import_book.domain.MIN_WORDS_PER_PAGE
 import br.guaranalabs.leitura_android.import_book.domain.paginate
+import br.guaranalabs.leitura_android.import_book.domain.titleFromFileName
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val TAG = "ImportBookViewModel"
 private const val WORDS_PER_PAGE_STEP = 50
 
 class ImportBookViewModel(
     private val bookRepository: BookRepository,
+    private val bookFileReader: BookFileReader,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ImportBookState())
@@ -33,6 +38,7 @@ class ImportBookViewModel(
     val events = _events.receiveAsFlow()
 
     private var extractionJob: Job? = null
+    private var paginationJob: Job? = null
 
     fun onAction(action: ImportBookAction) {
         when (action) {
@@ -45,7 +51,7 @@ class ImportBookViewModel(
                     _state.update { it.copy(step = ImportStep.Select(ImportError.UNSUPPORTED)) }
                     return
                 }
-                extract(action.fileName)
+                extract(action.uri, action.fileName)
             }
 
             is ImportBookAction.OnTitleChanged -> updateDraft { it.copy(title = action.title) }
@@ -68,41 +74,61 @@ class ImportBookViewModel(
         }
     }
 
-    // TODO: Read the real EPUB. For now it pretends to extract a sample book.
-    private fun extract(fileName: String) {
+    private fun extract(uri: String, fileName: String) {
         extractionJob?.cancel()
-        extractionJob = viewModelScope.launch {
-            for (step in 0..20) {
-                _state.update { it.copy(step = ImportStep.Extracting(fileName, step / 20f)) }
-                delay(60)
-            }
+        _state.update { it.copy(step = ImportStep.Extracting(fileName, progress = 0f)) }
 
-            val paragraphs = List(40) { MockBooks.englishParagraphs }.flatten()
-            _state.update {
-                it.copy(
-                    step = ImportStep.Review(
-                        draft = ImportDraft(
-                            fileName = fileName,
-                            title = "Alice's Adventures in Wonderland",
-                            author = "Lewis Carroll",
-                            description = "",
-                            language = BookLanguage.fromTag("en-GB"),
-                            wordsPerPage = DEFAULT_WORDS_PER_PAGE,
-                            paragraphs = paragraphs,
-                            imageCount = 0,
-                            isFixedLayout = false,
-                            pages = paginate(paragraphs, DEFAULT_WORDS_PER_PAGE),
-                        ),
-                    ),
-                )
+        extractionJob = viewModelScope.launch {
+            val result = bookFileReader.read(uri) { progress ->
+                _state.update { state ->
+                    val extracting = state.step as? ImportStep.Extracting ?: return@update state
+                    state.copy(step = extracting.copy(progress = progress))
+                }
+            }
+            when (result) {
+                is Result.Error -> {
+                    Log.d(TAG, "extract | \"$fileName\" failed: ${result.error}")
+                    _state.update { it.copy(step = ImportStep.Select(result.error)) }
+                }
+
+                is Result.Success -> {
+                    val book = result.data
+                    val pages = withContext(Dispatchers.Default) { paginate(book.sections, DEFAULT_WORDS_PER_PAGE) }
+                    Log.d(TAG, "extract | \"$fileName\" → ${pages.size} pages")
+                    _state.update {
+                        it.copy(
+                            step = ImportStep.Review(
+                                draft = ImportDraft(
+                                    fileName = fileName,
+                                    title = book.title ?: titleFromFileName(fileName),
+                                    author = book.author.orEmpty(),
+                                    description = book.description.orEmpty(),
+                                    language = book.language,
+                                    wordsPerPage = DEFAULT_WORDS_PER_PAGE,
+                                    sections = book.sections,
+                                    coverPath = book.coverPath,
+                                    isFixedLayout = book.isFixedLayout,
+                                    pages = pages,
+                                ),
+                            ),
+                        )
+                    }
+                }
             }
         }
     }
 
     private fun changeWordsPerPage(delta: Int) {
-        updateDraft { draft ->
-            val wordsPerPage = (draft.wordsPerPage + delta).coerceIn(MIN_WORDS_PER_PAGE, MAX_WORDS_PER_PAGE)
-            draft.copy(wordsPerPage = wordsPerPage, pages = paginate(draft.paragraphs, wordsPerPage))
+        val draft = (_state.value.step as? ImportStep.Review)?.draft ?: return
+        val wordsPerPage = (draft.wordsPerPage + delta).coerceIn(MIN_WORDS_PER_PAGE, MAX_WORDS_PER_PAGE)
+        if (wordsPerPage == draft.wordsPerPage) return
+
+        updateDraft { it.copy(wordsPerPage = wordsPerPage) }
+        // Long books take a moment to paginate: do it off the main thread, keeping only the latest tap.
+        paginationJob?.cancel()
+        paginationJob = viewModelScope.launch {
+            val pages = withContext(Dispatchers.Default) { paginate(draft.sections, wordsPerPage) }
+            updateDraft { if (it.wordsPerPage == wordsPerPage) it.copy(pages = pages) else it }
         }
     }
 
@@ -117,12 +143,18 @@ class ImportBookViewModel(
         Log.d(TAG, "save | \"${draft.title}\" with ${draft.pages.size} pages")
         _state.update { it.copy(step = review.copy(isSaving = true)) }
         viewModelScope.launch {
+            paginationJob?.join() // The pages must match the chosen words per page.
+            val pages = (_state.value.step as? ImportStep.Review)?.draft?.pages ?: draft.pages
             val bookId = bookRepository.addBook(
-                title = draft.title.trim(),
-                author = draft.author.trim().ifEmpty { null },
-                description = draft.description.trim().ifEmpty { null },
-                language = draft.language,
-                pages = draft.pages,
+                NewBook(
+                    title = draft.title.trim(),
+                    author = draft.author.trim().ifEmpty { null },
+                    description = draft.description.trim().ifEmpty { null },
+                    language = draft.language,
+                    wordsPerPage = draft.wordsPerPage,
+                    pages = pages,
+                    coverPath = draft.coverPath,
+                ),
             )
             _events.send(ImportBookEvent.Navigate2BookDetail(bookId))
         }

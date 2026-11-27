@@ -28,6 +28,9 @@ import androidx.compose.ui.unit.sp
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.domain.model.BookPage
+import br.guaranalabs.leitura_android.core.domain.model.PageBlock
+import br.guaranalabs.leitura_android.core.domain.model.blocks
+import br.guaranalabs.leitura_android.core.presentation.components.BookImage
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
@@ -78,14 +81,17 @@ fun ReaderPageContent(
                 .fillMaxWidth()
                 .padding(horizontal = margin.horizontalDp.dp, vertical = 32.dp),
         ) {
-            page.paragraphs.forEach { paragraph ->
-                Text(
-                    text = paragraph,
-                    fontFamily = font.fontFamily,
-                    fontSize = fontSize.sp,
-                    lineHeight = lineSpacing.multiplier.em,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
+            page.blocks().forEach { block ->
+                when (block) {
+                    is PageBlock.Paragraph -> Text(
+                        text = block.text,
+                        fontFamily = font.fontFamily,
+                        fontSize = fontSize.sp,
+                        lineHeight = lineSpacing.multiplier.em,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    is PageBlock.Image -> BookImage(image = block.image)
+                }
             }
             if (isLastPage) {
                 Text(

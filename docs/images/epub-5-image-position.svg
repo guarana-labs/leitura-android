@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrowGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8b919c"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#c792ea"/>
+    </marker>
+  </defs>
+  <rect width="960" height="440" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">Where an image lives on a page</text>
+
+  <!-- Left: the stored page -->
+  <text x="32" y="84" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">A PAGE IS TWO LISTS</text>
+  <rect x="32" y="96" width="300" height="214" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <text x="48" y="124" fill="#e6e6e6" font-size="13" font-weight="600">paragraphs</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13">
+    <text x="48" y="150" fill="#58C4DD">0</text><text x="68" y="150" fill="#e6e6e6">"It was a cold day…"</text>
+    <text x="48" y="174" fill="#58C4DD">1</text><text x="68" y="174" fill="#e6e6e6">"The map showed…"</text>
+    <text x="48" y="198" fill="#58C4DD">2</text><text x="68" y="198" fill="#e6e6e6">"They set off…"</text>
+  </g>
+  <line x1="48" y1="216" x2="316" y2="216" stroke="#2e323b"/>
+  <text x="48" y="242" fill="#e6e6e6" font-size="13" font-weight="600">images</text>
+  <text x="48" y="270" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="13"><tspan fill="#c792ea">map.png</tspan><tspan fill="#e6e6e6">, before = </tspan><tspan fill="#F4D35E" font-weight="700">1</tspan></text>
+  <text x="48" y="294" fill="#8b919c" font-size="12">"show me right before paragraph 1"</text>
+
+  <line x1="340" y1="200" x2="380" y2="200" stroke="#8b919c" stroke-width="2" marker-end="url(#arrowGrey)"/>
+
+  <!-- Middle: rendered -->
+  <text x="390" y="84" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">ON SCREEN</text>
+  <rect x="390" y="96" width="200" height="214" rx="12" fill="#f2efe6"/>
+  <rect x="406" y="114" width="168" height="8" rx="3" fill="#2b2a27" fill-opacity="0.75"/>
+  <rect x="406" y="128" width="140" height="8" rx="3" fill="#2b2a27" fill-opacity="0.75"/>
+  <rect x="406" y="148" width="168" height="66" rx="4" fill="#c792ea" fill-opacity="0.35" stroke="#9b6fc7"/>
+  <path d="M424 204 l18 -24 l14 14 l10 -10 l22 20 z" fill="#9b6fc7"/>
+  <text x="520" y="186" fill="#5c3d82" font-size="12">map.png</text>
+  <rect x="406" y="226" width="168" height="8" rx="3" fill="#2b2a27" fill-opacity="0.75"/>
+  <rect x="406" y="240" width="120" height="8" rx="3" fill="#2b2a27" fill-opacity="0.75"/>
+  <rect x="406" y="262" width="168" height="8" rx="3" fill="#2b2a27" fill-opacity="0.75"/>
+  <rect x="406" y="276" width="96" height="8" rx="3" fill="#2b2a27" fill-opacity="0.75"/>
+  <g font-size="11" fill="#58C4DD" font-weight="700">
+    <text x="596" y="128">0</text>
+    <text x="596" y="240">1</text>
+    <text x="596" y="276">2</text>
+  </g>
+
+  <!-- Right: travelling with the caption -->
+  <text x="640" y="84" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">A FIGURE KEEPS ITS CAPTION</text>
+  <rect x="640" y="96" width="120" height="214" rx="8" fill="#1f2229" stroke="#e6e6e6" stroke-opacity="0.5" stroke-width="1.5"/>
+  <rect x="648" y="102" width="104" height="150" rx="4" fill="#58C4DD" fill-opacity="0.85"/>
+  <text x="700" y="182" fill="#16181d" font-size="13" font-weight="600" text-anchor="middle">300</text>
+  <rect x="648" y="258" width="104" height="44" rx="4" fill="none" stroke="#c792ea" stroke-dasharray="4 4"/>
+  <text x="700" y="285" fill="#c792ea" font-size="12" text-anchor="middle">map.png?</text>
+
+  <rect x="808" y="96" width="120" height="214" rx="8" fill="#1f2229" stroke="#e6e6e6" stroke-opacity="0.5" stroke-width="1.5"/>
+  <rect x="816" y="102" width="104" height="44" rx="4" fill="#c792ea" fill-opacity="0.35" stroke="#c792ea"/>
+  <text x="868" y="129" fill="#e6e6e6" font-size="12" text-anchor="middle">map.png</text>
+  <rect x="816" y="150" width="104" height="100" rx="4" fill="#58C4DD" fill-opacity="0.85"/>
+  <text x="868" y="205" fill="#16181d" font-size="13" font-weight="600" text-anchor="middle">200</text>
+
+  <path d="M756 270 C 790 270, 790 124, 812 124" fill="none" stroke="#c792ea" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <g font-size="12" text-anchor="middle" fill="#8b919c">
+    <text x="700" y="330">page N · 300</text>
+    <text x="868" y="330">page N+1</text>
+  </g>
+
+  <text x="640" y="362" fill="#e6e6e6" font-size="12.5">300 + 200 &gt; 400, so the caption opens</text>
+  <text x="640" y="380" fill="#e6e6e6" font-size="12.5">page N+1, and the image waiting right</text>
+  <text x="640" y="398" fill="#e6e6e6" font-size="12.5">before it moves along (before = 0).</text>
+
+  <text x="32" y="362" fill="#e6e6e6" font-size="12.5">Images weigh 0 words: they never push text to another page.</text>
+  <text x="32" y="380" fill="#8b919c" font-size="12.5">before = the number of paragraphs already on the page when the</text>
+  <text x="32" y="398" fill="#8b919c" font-size="12.5">image arrived. If it's past the last one, the image closes the page.</text>
+</svg>

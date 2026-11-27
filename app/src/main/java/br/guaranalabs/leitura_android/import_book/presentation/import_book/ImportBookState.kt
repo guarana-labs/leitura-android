@@ -1,11 +1,12 @@
 package br.guaranalabs.leitura_android.import_book.presentation.import_book
 
 import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
+import br.guaranalabs.leitura_android.core.domain.model.BookPage
+import br.guaranalabs.leitura_android.import_book.domain.SourceBlock
 import br.guaranalabs.leitura_android.core.domain.util.countWords
+import br.guaranalabs.leitura_android.import_book.domain.ImportError
 import br.guaranalabs.leitura_android.import_book.domain.MAX_WORDS_PER_PAGE
 import br.guaranalabs.leitura_android.import_book.domain.MIN_WORDS_PER_PAGE
-
-enum class ImportError { UNSUPPORTED, PROTECTED, NO_TEXT, UNREADABLE }
 
 /** What was extracted from the file, plus the details the user can still change. */
 data class ImportDraft(
@@ -15,15 +16,21 @@ data class ImportDraft(
     val description: String,
     val language: BookLanguage,
     val wordsPerPage: Int,
-    val paragraphs: List<String>,
-    val imageCount: Int,
+    /** The content, one list of blocks per section (chapter file). */
+    val sections: List<List<SourceBlock>>,
+    /** Prepared cover in the cache; null shows a generated cover. */
+    val coverPath: String?,
     /** Comics and picture books: their text may not split well into paragraphs. */
     val isFixedLayout: Boolean,
-    /** [paragraphs] split by [wordsPerPage]. */
-    val pages: List<List<String>>,
+    /** [sections] split by [wordsPerPage]. */
+    val pages: List<BookPage>,
 ) {
-    val totalWords: Int
-        get() = paragraphs.sumOf(::countWords)
+    val totalWords: Int = sections.sumOf { section ->
+        section.sumOf { block -> if (block is SourceBlock.Text) countWords(block.text) else 0 }
+    }
+
+    /** Different pictures in the book (one shown on several pages counts once). */
+    val imageCount: Int = sections.flatten().filterIsInstance<SourceBlock.Image>().distinctBy { it.path }.size
 
     val canDecreaseWordsPerPage: Boolean
         get() = wordsPerPage > MIN_WORDS_PER_PAGE

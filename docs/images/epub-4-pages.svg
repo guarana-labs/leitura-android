@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#FC6255"/>
+    </marker>
+  </defs>
+  <rect width="960" height="470" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">Move 4 · Filling pages of 400 words</text>
+  <text x="32" y="72" fill="#8b919c" font-size="13">Each box is a page; its height is the 400-word budget. Each bar is a paragraph, as tall as its word count.</text>
+
+  <!-- Chapter labels -->
+  <text x="162" y="104" fill="#83C167" font-size="12" font-weight="600" text-anchor="middle" letter-spacing="1">CHAPTER FILE 1</text>
+  <text x="532" y="104" fill="#83C167" font-size="12" font-weight="600" text-anchor="middle" letter-spacing="1">CHAPTER FILE 2</text>
+  <line x1="314" y1="92" x2="314" y2="330" stroke="#83C167" stroke-width="2" stroke-dasharray="6 6"/>
+
+  <!-- Page boxes -->
+  <g fill="#1f2229" stroke="#e6e6e6" stroke-opacity="0.5" stroke-width="1.5">
+    <rect x="40" y="112" width="112" height="210" rx="8"/>
+    <rect x="172" y="112" width="112" height="210" rx="8"/>
+    <rect x="344" y="112" width="112" height="210" rx="8"/>
+    <rect x="476" y="112" width="112" height="210" rx="8"/>
+    <rect x="608" y="112" width="112" height="210" rx="8"/>
+  </g>
+
+  <!-- Paragraph bars (0.5 px per word) -->
+  <g fill="#58C4DD" fill-opacity="0.85">
+    <rect x="48" y="117" width="96" height="60" rx="4"/>
+    <rect x="48" y="180" width="96" height="90" rx="4"/>
+    <rect x="48" y="273" width="96" height="45" rx="4"/>
+    <rect x="180" y="117" width="96" height="75" rx="4"/>
+    <rect x="180" y="195" width="96" height="35" rx="4"/>
+    <rect x="352" y="117" width="96" height="115" rx="4"/>
+  </g>
+  <g fill="#5CD0B3" fill-opacity="0.85">
+    <rect x="484" y="117" width="96" height="195" rx="4"/>
+    <rect x="616" y="117" width="96" height="155" rx="4"/>
+  </g>
+  <g fill="#16181d" font-size="13" font-weight="600" text-anchor="middle">
+    <text x="96" y="152">120</text>
+    <text x="96" y="230">180</text>
+    <text x="96" y="300">90</text>
+    <text x="228" y="160">150</text>
+    <text x="228" y="217">70</text>
+    <text x="400" y="180">230</text>
+    <text x="532" y="220">≈390</text>
+    <text x="664" y="200">≈310</text>
+  </g>
+
+  <!-- Page labels -->
+  <g font-size="12" text-anchor="middle" fill="#8b919c">
+    <text x="96" y="342">page 1 · 390</text>
+    <text x="228" y="342">page 2 · 220</text>
+    <text x="400" y="342">page 3 · 230</text>
+    <text x="532" y="342">page 4 · 390</text>
+    <text x="664" y="342">page 5 · 310</text>
+  </g>
+
+  <!-- Annotation: doesn't fit -->
+  <path d="M146 300 C 160 300, 170 230, 176 200" fill="none" stroke="#FC6255" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="40" y="376" fill="#FC6255" font-size="12.5">① 390 + 150 &gt; 400:</text>
+  <text x="40" y="394" fill="#e6e6e6" font-size="12.5">the 150-word paragraph opens page 2.</text>
+
+  <!-- Annotation: new chapter -->
+  <text x="300" y="376" fill="#83C167" font-size="12.5">② A new chapter file always</text>
+  <text x="300" y="394" fill="#e6e6e6" font-size="12.5">opens a new page, even with room left.</text>
+
+  <!-- Annotation: split -->
+  <path d="M500 312 L 500 318 M 500 318 L 696 318 M 696 318 L 696 312" fill="none" stroke="#5CD0B3" stroke-width="2"/>
+  <line x1="600" y1="204" x2="608" y2="204" stroke="#FC6255" stroke-width="2" stroke-dasharray="3 3"/>
+  <text x="560" y="376" fill="#5CD0B3" font-size="12.5">③ One 700-word paragraph: over 1.5 pages,</text>
+  <text x="560" y="394" fill="#e6e6e6" font-size="12.5">so it is cut at a sentence end ("… end. Next …").</text>
+
+  <!-- Rules -->
+  <rect x="744" y="112" width="184" height="210" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <text x="760" y="138" fill="#e6e6e6" font-size="13" font-weight="600">All the rules</text>
+  <g font-size="12" fill="#8b919c">
+    <text x="760" y="164">• Fill until the next paragraph</text>
+    <text x="770" y="180">wouldn't fit.</text>
+    <text x="760" y="204">• Never cut a paragraph…</text>
+    <text x="760" y="228">• …unless it's over 1.5 pages:</text>
+    <text x="770" y="244">then cut between sentences.</text>
+    <text x="760" y="268">• Each chapter file starts</text>
+    <text x="770" y="284">a new page.</text>
+    <text x="760" y="308">• Images weigh 0 words.</text>
+  </g>
+
+  <text x="32" y="440" fill="#8b919c" font-size="13">A single paragraph bigger than a page still gets a page of its own: the budget is a target, never a reason to lose text.</text>
+</svg>

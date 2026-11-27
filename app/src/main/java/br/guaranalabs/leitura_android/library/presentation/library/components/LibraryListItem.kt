@@ -55,6 +55,7 @@ fun LibraryListItem(
         BookCover(
             title = book.title,
             author = book.author,
+            coverPath = book.coverPath,
             modifier = Modifier.width(48.dp),
         )
         Column(

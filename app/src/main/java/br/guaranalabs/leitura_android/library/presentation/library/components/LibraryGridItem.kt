@@ -54,6 +54,7 @@ fun LibraryGridItem(
         BookCover(
             title = book.title,
             author = book.author,
+            coverPath = book.coverPath,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))

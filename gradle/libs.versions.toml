@@ -10,6 +10,9 @@ activityCompose = "1.13.0"
 composeBom = "2026.02.01"
 navigationCompose = "2.10.2"
 koinBom = "4.2.2"
+ksp = "2.3.14"
+room = "2.8.5"
+jsoup = "1.24.1"
 
 [libraries]
 # Core
@@ -40,6 +43,14 @@ koin-core = { group = "io.insert-koin", name = "koin-core" }
 koin-android = { group = "io.insert-koin", name = "koin-android" }
 koin-androidx-compose = { group = "io.insert-koin", name = "koin-androidx-compose" }
 
+# Room
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
+# EPUB parsing (XHTML and XML)
+jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+
 # Tests
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -49,6 +60,8 @@ androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-co
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+room = { id = "androidx.room", version.ref = "room" }
 
 [bundles]
 compose = [
@@ -60,6 +73,10 @@ compose = [
     "androidx-compose-ui-graphics",
     "androidx-compose-ui-tooling-preview",
     "androidx-navigation-compose",
+]
+room = [
+    "androidx-room-runtime",
+    "androidx-room-ktx",
 ]
 koin = [
     "koin-core",

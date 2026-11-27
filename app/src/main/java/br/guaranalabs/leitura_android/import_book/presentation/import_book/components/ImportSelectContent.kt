@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import br.guaranalabs.leitura_android.R
-import br.guaranalabs.leitura_android.import_book.presentation.import_book.ImportError
+import br.guaranalabs.leitura_android.import_book.domain.ImportError
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 
 @Composable

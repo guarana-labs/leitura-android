@@ -3,6 +3,7 @@ package br.guaranalabs.leitura_android.core.domain.repository
 import br.guaranalabs.leitura_android.core.domain.model.Book
 import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
 import br.guaranalabs.leitura_android.core.domain.model.BookPage
+import br.guaranalabs.leitura_android.core.domain.model.NewBook
 import br.guaranalabs.leitura_android.core.domain.model.PageSummary
 import kotlinx.coroutines.flow.Flow
 
@@ -27,12 +28,6 @@ interface BookRepository {
 
     suspend fun deleteBook(bookId: String)
 
-    /** Saves an imported book and returns its id. */
-    suspend fun addBook(
-        title: String,
-        author: String?,
-        description: String?,
-        language: BookLanguage,
-        pages: List<List<String>>,
-    ): String
+    /** Saves an imported book (pages and cover included) and returns its id. */
+    suspend fun addBook(book: NewBook): String
 }

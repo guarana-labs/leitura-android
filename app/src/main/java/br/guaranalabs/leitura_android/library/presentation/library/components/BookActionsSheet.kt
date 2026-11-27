@@ -70,7 +70,12 @@ private fun BookActionsContent(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
         ) {
-            BookCover(title = book.title, author = book.author, modifier = Modifier.width(40.dp))
+            BookCover(
+                title = book.title,
+                author = book.author,
+                coverPath = book.coverPath,
+                modifier = Modifier.width(40.dp),
+            )
             Column(Modifier.padding(start = 16.dp)) {
                 Text(
                     text = book.title,

@@ -15,12 +15,16 @@ The interface is in Brazilian Portuguese. Code, comments and commits are in Engl
 ## Stack
 
 Kotlin, Jetpack Compose (Material 3), type-safe Navigation Compose, Koin for DI,
-kotlinx.serialization. Local storage will be Room (not added yet: the screens use
-`MockBookRepository` until then). Versions live in `gradle/libs.versions.toml`, grouped into bundles
-(`libs.bundles.compose`, `libs.bundles.koin`). Add new libraries there, never inline in
-`app/build.gradle.kts`. Add a library only when a feature needs it.
+kotlinx.serialization, Room (with KSP) for the library, Jsoup for reading EPUBs. Versions live in
+`gradle/libs.versions.toml`, grouped into bundles (`libs.bundles.compose`, `libs.bundles.koin`,
+`libs.bundles.room`). Add new libraries there, never inline in `app/build.gradle.kts`. Add a library
+only when a feature needs it.
 
-AGP 9 has Kotlin built in, so there is no `kotlin-android` plugin.
+AGP 9 has Kotlin built in, so there is no `kotlin-android` plugin. The project compiles with Kotlin
+2.2: check that a new library doesn't pull a newer `kotlin-stdlib` (Coil 3.6 needs 2.4, for example).
+
+Room schemas are exported to `app/schemas` and committed. Changing an entity means bumping the
+database version and adding a migration.
 
 ## Architecture
 
@@ -31,12 +35,16 @@ br.guaranalabs.leitura_android/
 ├── LeituraApp.kt            Application, starts Koin with every feature module
 ├── MainActivity.kt          Only sets the theme and NavigationRoot
 ├── core/                    Shared by all features
-│   ├── data/mock/           MockBooks (sample library for previews) and MockBookRepository
-│   ├── di/                  coreModule (repositories)
+│   ├── data/local/          Room database (books, pages, page_images), DAO, BookFileStorage (cover and image files)
+│   ├── data/repository/     RoomBookRepository
+│   ├── data/mock/           MockBooks: sample library for previews only (the app starts empty)
+│   ├── di/                  coreModule (database, repositories)
 │   ├── domain/              Book, BookPage, BookLanguage, BookRepository, Result, Error
 │   ├── navigation/          Route (sealed, @Serializable) and NavigationRoot (NavHost)
 │   └── presentation/        components/ (BookCover, BookProgress...) and util/ (ObserveAsEvents, format)
 ├── <feature>/               library (library, book_detail, edit_book), import_book, reader
+│                            (import_book/data/epub: the EPUB parser, plain Kotlin + Jsoup, unit-tested;
+│                             explained step by step in docs/epub-extraction.md — keep it in sync)
 │   ├── data/                Repository implementations, DTOs, Room entities/DAOs, mappers
 │   ├── domain/              Models and repository interfaces (no Android/framework code)
 │   ├── di/                  <feature>Module (Koin)

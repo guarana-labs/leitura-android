@@ -7,7 +7,7 @@ import br.guaranalabs.leitura_android.core.domain.model.PageSummary
 import br.guaranalabs.leitura_android.core.domain.util.countWords
 
 /**
- * Sample library used by previews and by [MockBookRepository] until books are stored with Room.
+ * Sample library for Android Studio previews. The app itself starts with an empty library.
  * All texts are in the public domain.
  */
 object MockBooks {
