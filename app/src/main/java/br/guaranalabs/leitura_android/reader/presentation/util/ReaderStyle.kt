@@ -53,6 +53,36 @@ val ReaderTheme.palette: ReaderPalette
         )
     }
 
+/** Backgrounds of the word statuses on the page. Learned and ignored words have none. */
+data class WordHighlightColors(
+    val new: Color,
+    val familiar: Color,
+)
+
+/**
+ * Word colours tuned for each theme, so blue still reads as blue and amber as amber:
+ * - "Nova" is by far the most common status, so it is the quietest;
+ * - "Familiar" (the words being learned) stands out more;
+ * - on Sépia a plain sky blue turns grey-green over the beige, so it gets a deeper blue, and the
+ *   amber leans orange so it isn't lost in the yellowish paper.
+ */
+val ReaderTheme.wordColors: WordHighlightColors
+    get() = when (this) {
+        ReaderTheme.PAPER -> WordHighlightColors(
+            new = Color(0xFF0EA5E9).copy(alpha = 0.11f),
+            familiar = Color(0xFFF59E0B).copy(alpha = 0.28f),
+        )
+        ReaderTheme.SEPIA -> WordHighlightColors(
+            // Over beige, a sky blue cancels out into grey; a violet-leaning blue stays blue.
+            new = Color(0xFF2563EB).copy(alpha = 0.20f),
+            familiar = Color(0xFFE08A1E).copy(alpha = 0.30f),
+        )
+        ReaderTheme.NIGHT -> WordHighlightColors(
+            new = Color(0xFF38BDF8).copy(alpha = 0.13f),
+            familiar = Color(0xFFFCD34D).copy(alpha = 0.22f),
+        )
+    }
+
 val ReaderThemeMode.labelRes: Int
     get() = when (this) {
         ReaderThemeMode.SYSTEM -> R.string.reader_theme_system
