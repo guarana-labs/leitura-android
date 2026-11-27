@@ -3,6 +3,7 @@ package br.guaranalabs.leitura_android.core.di
 import androidx.room.Room
 import br.guaranalabs.leitura_android.core.data.local.BookFileStorage
 import br.guaranalabs.leitura_android.core.data.local.LeituraDatabase
+import br.guaranalabs.leitura_android.core.data.local.createSettingsDataStore
 import br.guaranalabs.leitura_android.core.data.repository.RoomBookRepository
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
 import org.koin.android.ext.koin.androidContext
@@ -15,6 +16,7 @@ val coreModule = module {
         Room.databaseBuilder(androidContext(), LeituraDatabase::class.java, LeituraDatabase.NAME).build()
     }
     single { get<LeituraDatabase>().bookDao }
+    single { createSettingsDataStore(androidContext()) }
     singleOf(::BookFileStorage)
     singleOf(::RoomBookRepository).bind<BookRepository>()
 }

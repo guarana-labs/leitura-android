@@ -47,3 +47,13 @@ enum class ReaderMargin(val horizontalDp: Int) {
 /** Reader font sizes in sp, smallest to largest. */
 val READER_FONT_SIZES = listOf(16, 18, 20, 22, 24)
 const val DEFAULT_FONT_SIZE_INDEX = 1
+
+/** How the reader looks. Saved on the device and shared by every book. */
+data class ReaderSettings(
+    /** Index into [READER_FONT_SIZES]. */
+    val fontSizeIndex: Int = DEFAULT_FONT_SIZE_INDEX,
+    val font: ReaderFont = ReaderFont.SERIF,
+    val themeMode: ReaderThemeMode = ReaderThemeMode.SYSTEM,
+    val lineSpacing: ReaderLineSpacing = ReaderLineSpacing.NORMAL,
+    val margin: ReaderMargin = ReaderMargin.NORMAL,
+)

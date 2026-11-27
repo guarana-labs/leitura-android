@@ -57,6 +57,7 @@ dependencies {
         ksp(androidx.room.compiler)
 
         implementation(jsoup)
+        implementation(androidx.datastore.preferences)
 
         implementation(androidx.core.ktx)
         implementation(androidx.lifecycle.runtime.ktx)
