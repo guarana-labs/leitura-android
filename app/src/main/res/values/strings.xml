@@ -127,6 +127,12 @@
     <!-- Main navigation -->
     <string name="nav_library">Biblioteca</string>
     <string name="nav_words">Palavras</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_empty_title">Nada para ajustar ainda</string>
+    <string name="settings_empty_description">As opções do app vão aparecer aqui.</string>
 
     <!-- Words screen -->
     <string name="words_title">Palavras</string>

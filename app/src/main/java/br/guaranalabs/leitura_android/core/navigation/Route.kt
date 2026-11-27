@@ -10,6 +10,10 @@ sealed interface Route {
     @Serializable
     data object Words : Route
 
+    /** "Ajustes", the third main section (bottom navigation). */
+    @Serializable
+    data object Settings : Route
+
     @Serializable
     data class BookDetail(val bookId: String) : Route
 

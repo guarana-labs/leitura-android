@@ -17,6 +17,7 @@ import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 enum class MainTab(@param:StringRes val labelRes: Int, @param:DrawableRes val iconRes: Int) {
     LIBRARY(R.string.nav_library, R.drawable.local_library),
     WORDS(R.string.nav_words, R.drawable.dictionary),
+    SETTINGS(R.string.nav_settings, R.drawable.tune),
 }
 
 /**

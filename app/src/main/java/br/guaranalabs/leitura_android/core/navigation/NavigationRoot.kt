@@ -12,6 +12,7 @@ import br.guaranalabs.leitura_android.library.presentation.edit_book.EditBookScr
 import br.guaranalabs.leitura_android.library.presentation.library.LibraryScreenRoot
 import br.guaranalabs.leitura_android.core.presentation.components.MainTab
 import br.guaranalabs.leitura_android.reader.presentation.reader.ReaderScreenRoot
+import br.guaranalabs.leitura_android.settings.presentation.settings.SettingsScreenRoot
 import br.guaranalabs.leitura_android.vocabulary.presentation.words.WordsScreenRoot
 
 @Composable
@@ -35,6 +36,10 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
 
         composable<Route.Words> {
             WordsScreenRoot(onNavigateToSection = navController::navigateToSection)
+        }
+
+        composable<Route.Settings> {
+            SettingsScreenRoot(onNavigateToSection = navController::navigateToSection)
         }
 
         composable<Route.BookDetail> {
@@ -75,6 +80,7 @@ private fun NavController.navigateToSection(tab: MainTab) {
     val route = when (tab) {
         MainTab.LIBRARY -> Route.Library
         MainTab.WORDS -> Route.Words
+        MainTab.SETTINGS -> Route.Settings
     }
     navigate(route) {
         popUpTo<Route.Library> { saveState = true }
