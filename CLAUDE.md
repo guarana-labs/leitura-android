@@ -35,7 +35,7 @@ br.guaranalabs.leitura_android/
 ├── LeituraApp.kt            Application, starts Koin with every feature module
 ├── MainActivity.kt          Only sets the theme and NavigationRoot
 ├── core/                    Shared by all features
-│   ├── data/local/          Room database (books, pages), DAO, CoverStorage (cover files)
+│   ├── data/local/          Room database (books, pages, page_images), DAO, BookFileStorage (cover and image files)
 │   ├── data/repository/     RoomBookRepository
 │   ├── data/mock/           MockBooks: sample library for previews only (the app starts empty)
 │   ├── di/                  coreModule (database, repositories)

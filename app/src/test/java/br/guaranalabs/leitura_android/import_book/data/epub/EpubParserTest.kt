@@ -1,6 +1,7 @@
 package br.guaranalabs.leitura_android.import_book.data.epub
 
 import br.guaranalabs.leitura_android.import_book.domain.ImportError
+import br.guaranalabs.leitura_android.import_book.domain.SourceBlock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -84,7 +85,7 @@ class EpubParserTest {
                 listOf("Chapter 1", "Alice was beginning to get very tired."),
                 listOf("Down the rabbit-hole."),
             ),
-            book.sections,
+            book.sections.readable(),
         )
     }
 
@@ -98,12 +99,65 @@ class EpubParserTest {
             <ul><li>One</li><li>Two</li></ul>
             """,
         )
-        val sections = EpubParser.parse(book(chapter1 = chapter)).sections
+        val sections = EpubParser.parse(book(chapter1 = chapter)).sections.readable()
 
         assertEquals(
             listOf("Loose text", "First paragraph with a break", "More loose text", "One", "Two"),
             sections.first(),
         )
+    }
+
+    @Test
+    fun `reads images in reading order, without repeating the cover`() {
+        val chapter = xhtml(
+            """
+            <p>Before.</p>
+            <figure><img src="../images/map.png" alt="Map of Wonderland"/><figcaption>The map.</figcaption></figure>
+            <p>A <img src="../images/star.png" alt="image 3"/> star inside a paragraph.</p>
+            <svg xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="../images/map.png"/></svg>
+            <p><img src="../images/cover.jpg"/><img src="../images/missing.png"/><img src="data:image/png;base64,AAAA"/></p>
+            """,
+        )
+        val sections = EpubParser.parse(
+            book(
+                chapter1 = chapter,
+                extra = arrayOf("OEBPS/images/map.png" to "png", "OEBPS/images/star.png" to "png", "OEBPS/images/cover.jpg" to "jpg"),
+            ),
+        ).sections
+
+        assertEquals(
+            listOf(
+                "Before.",
+                "[OEBPS/images/map.png]",
+                "The map.",
+                // An image inside a paragraph goes before it, like on the website.
+                "[OEBPS/images/star.png]",
+                "A star inside a paragraph.",
+                "[OEBPS/images/map.png]",
+            ),
+            sections.readable().first(),
+        )
+        val images = sections.first().filterIsInstance<SourceBlock.Image>()
+        assertEquals(listOf("Map of Wonderland", null, null), images.map { it.alt })
+    }
+
+    @Test
+    fun `keeps only useful alt texts`() {
+        assertEquals("A white rabbit", EpubParser.usefulAlt(" A white  rabbit "))
+        assertNull(EpubParser.usefulAlt("Imagem 12"))
+        assertNull(EpubParser.usefulAlt("cover"))
+        assertNull(EpubParser.usefulAlt("fig_03.JPG"))
+        assertNull(EpubParser.usefulAlt(""))
+    }
+
+    /** Text as is, images as "[path]", to compare sections easily. */
+    private fun List<List<SourceBlock>>.readable(): List<List<String>> = map { section ->
+        section.map { block ->
+            when (block) {
+                is SourceBlock.Text -> block.text
+                is SourceBlock.Image -> "[${block.path}]"
+            }
+        }
     }
 
     @Test
@@ -127,7 +181,7 @@ class EpubParserTest {
     @Test
     fun `skips non-linear documents`() {
         val opf = opf(spine = "<itemref idref=\"c1\" linear=\"no\"/><itemref idref=\"c2\"/>")
-        assertEquals(listOf(listOf("Down the rabbit-hole.")), EpubParser.parse(book(opf = opf)).sections)
+        assertEquals(listOf(listOf("Down the rabbit-hole.")), EpubParser.parse(book(opf = opf)).sections.readable())
     }
 
     @Test

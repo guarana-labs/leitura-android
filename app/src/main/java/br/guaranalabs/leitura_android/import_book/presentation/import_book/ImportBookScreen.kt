@@ -46,6 +46,7 @@ import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
+import br.guaranalabs.leitura_android.import_book.domain.SourceBlock
 import br.guaranalabs.leitura_android.import_book.domain.paginate
 import br.guaranalabs.leitura_android.import_book.presentation.import_book.components.ExtractingContent
 import br.guaranalabs.leitura_android.import_book.presentation.import_book.components.ImportReviewContent
@@ -232,7 +233,7 @@ private fun ImportBookScreenExtractingPreview() {
 @PreviewLightDark
 @Composable
 private fun ImportBookScreenReviewPreview() {
-    val sections = List(3) { List(4) { MockBooks.englishParagraphs }.flatten() }
+    val sections = List(3) { List(4) { MockBooks.englishParagraphs }.flatten().map(SourceBlock::Text) }
     LeituraTheme {
         ImportBookScreen(
             state = ImportBookState(
@@ -246,7 +247,6 @@ private fun ImportBookScreenReviewPreview() {
                         wordsPerPage = 400,
                         sections = sections,
                         coverPath = null,
-                        imageCount = 0,
                         isFixedLayout = false,
                         pages = paginate(sections, 400),
                     ),

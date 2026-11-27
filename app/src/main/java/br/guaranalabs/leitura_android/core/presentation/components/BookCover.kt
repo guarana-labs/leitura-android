@@ -62,7 +62,7 @@ fun BookCover(
 ) {
     val shape = RoundedCornerShape(6.dp)
     val color = bookCoverColor(title)
-    val image by rememberCoverImage(coverPath)
+    val image by rememberLocalImage(coverPath)
 
     BoxWithConstraints(
         modifier = modifier

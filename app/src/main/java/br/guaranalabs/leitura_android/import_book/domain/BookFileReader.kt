@@ -9,8 +9,11 @@ data class ExtractedBook(
     val author: String?,
     val description: String?,
     val language: BookLanguage,
-    /** The text, one list of paragraphs per section (chapter file). Each section starts a new page. */
-    val sections: List<List<String>>,
+    /**
+     * The content, one list of blocks per section (chapter file). Each section starts a new page.
+     * Image paths point to prepared files in the cache.
+     */
+    val sections: List<List<SourceBlock>>,
     /** Temporary file with the cover, already cropped and resized. Null when the book has no cover. */
     val coverPath: String?,
     /** Comics and picture books: their text may not split well into paragraphs. */

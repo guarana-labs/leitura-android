@@ -7,8 +7,8 @@ data class NewBook(
     val description: String?,
     val language: BookLanguage,
     val wordsPerPage: Int,
-    /** Paragraphs of each page, in order. */
-    val pages: List<List<String>>,
+    /** The pages in order. Image paths point to prepared files in the cache. */
+    val pages: List<BookPage>,
     /** Temporary file with the prepared cover; copied into the app's storage when saved. */
     val coverPath: String?,
 )

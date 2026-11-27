@@ -107,8 +107,6 @@ class ImportBookViewModel(
                                     wordsPerPage = DEFAULT_WORDS_PER_PAGE,
                                     sections = book.sections,
                                     coverPath = book.coverPath,
-                                    // TODO: Import the images inside the text (next step).
-                                    imageCount = 0,
                                     isFixedLayout = book.isFixedLayout,
                                     pages = pages,
                                 ),
