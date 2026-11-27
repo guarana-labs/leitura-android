@@ -22,7 +22,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -41,10 +40,11 @@ import br.guaranalabs.leitura_android.reader.presentation.reader.components.Read
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.ReaderSettingsSheet
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.ReaderTopBar
 import br.guaranalabs.leitura_android.reader.presentation.reader.components.SystemBarsEffect
-import br.guaranalabs.leitura_android.reader.presentation.reader.components.TapZone
+import br.guaranalabs.leitura_android.vocabulary.presentation.components.WordSheet
+import br.guaranalabs.leitura_android.reader.presentation.util.WordHighlightColors
 import br.guaranalabs.leitura_android.reader.presentation.util.colorScheme
+import br.guaranalabs.leitura_android.reader.presentation.util.wordColors
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
-import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -90,7 +90,7 @@ fun ReaderScreen(
             if (state.isLoading) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
             } else if (state.pages.isNotEmpty()) {
-                ReaderPager(state = state, onAction = onAction)
+                ReaderPager(state = state, wordColors = theme.wordColors, onAction = onAction)
             }
 
             AnimatedVisibility(
@@ -137,16 +137,26 @@ fun ReaderScreen(
                 onDismiss = { onAction(ReaderAction.OnDismissIndex) },
             )
         }
+
+        state.selectedWord?.let { word ->
+            WordSheet(
+                word = word.text,
+                savedWord = state.selectedSavedWord,
+                onStatusSelected = { onAction(ReaderAction.OnWordStatusSelected(it)) },
+                onSaveMeaning = { onAction(ReaderAction.OnWordMeaningSaved(it)) },
+                onDismiss = { onAction(ReaderAction.OnDismissWord) },
+            )
+        }
     }
 }
 
 @Composable
 private fun ReaderPager(
     state: ReaderState,
+    wordColors: WordHighlightColors,
     onAction: (ReaderAction) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = state.currentPage - 1) { state.totalPages }
-    val scope = rememberCoroutineScope()
     val currentOnAction by rememberUpdatedState(onAction)
 
     // Pager → ViewModel: report the page once a swipe settles.
@@ -179,15 +189,13 @@ private fun ReaderPager(
             lineSpacing = state.lineSpacing,
             margin = state.margin,
             contentPadding = contentPadding,
-            onTap = { zone ->
-                when (zone) {
-                    TapZone.CENTER -> onAction(ReaderAction.OnPageTapped)
-                    TapZone.PREVIOUS -> if (index > 0) scope.launch { pagerState.animateScrollToPage(index - 1) }
-                    TapZone.NEXT -> if (index < state.pages.lastIndex) {
-                        scope.launch { pagerState.animateScrollToPage(index + 1) }
-                    }
-                }
-            },
+            // Pages turn by swiping; a tap on a word opens it, anywhere else shows or hides the bars.
+            onTap = { onAction(ReaderAction.OnPageTapped) },
+            wordProfile = state.wordProfile,
+            words = state.words,
+            selectedWordKey = state.selectedWord?.key,
+            wordColors = wordColors,
+            onWordClick = { onAction(ReaderAction.OnWordClicked(it)) },
         )
     }
 }

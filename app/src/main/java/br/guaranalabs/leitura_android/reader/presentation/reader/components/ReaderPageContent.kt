@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,40 +37,49 @@ import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
 import br.guaranalabs.leitura_android.reader.presentation.util.colorScheme
+import br.guaranalabs.leitura_android.reader.presentation.util.WordHighlightColors
 import br.guaranalabs.leitura_android.reader.presentation.util.fontFamily
+import br.guaranalabs.leitura_android.reader.presentation.util.wordColors
+import br.guaranalabs.leitura_android.vocabulary.domain.language.EnglishProfile
+import br.guaranalabs.leitura_android.vocabulary.domain.language.LanguageProfile
+import br.guaranalabs.leitura_android.vocabulary.domain.model.SavedWord
+import br.guaranalabs.leitura_android.vocabulary.domain.model.WordStatus
 import br.guaranalabs.leitura_android.ui.theme.Shapes
 import br.guaranalabs.leitura_android.ui.theme.Typography
 
-/** Where a tap on the page landed: the edges turn the page, the middle shows or hides the bars. */
-enum class TapZone { PREVIOUS, CENTER, NEXT }
-
-/** The text of one page, set for comfortable reading. Long pages scroll vertically. */
+/**
+ * The text of one page, set for comfortable reading. Long pages scroll vertically.
+ * With a [wordProfile] (English for now) every word can be tapped; a tap anywhere else calls [onTap].
+ */
 @Composable
 fun ReaderPageContent(
     page: BookPage,
     isLastPage: Boolean,
     fontSize: Int,
     font: ReaderFont,
-    onTap: (TapZone) -> Unit,
+    onTap: () -> Unit,
     modifier: Modifier = Modifier,
     lineSpacing: ReaderLineSpacing = ReaderLineSpacing.NORMAL,
     margin: ReaderMargin = ReaderMargin.NORMAL,
     contentPadding: PaddingValues = PaddingValues(),
+    wordProfile: LanguageProfile? = null,
+    words: Map<String, SavedWord> = emptyMap(),
+    selectedWordKey: String? = null,
+    wordColors: WordHighlightColors = ReaderTheme.PAPER.wordColors,
+    onWordClick: (String) -> Unit = {},
 ) {
+    val textStyle = TextStyle(
+        fontFamily = font.fontFamily,
+        fontSize = fontSize.sp,
+        lineHeight = lineSpacing.multiplier.em,
+        color = MaterialTheme.colorScheme.onBackground,
+    )
+
     Box(
         contentAlignment = Alignment.TopCenter,
         modifier = modifier
             .fillMaxSize()
-            .pointerInput(Unit) {
-                detectTapGestures { offset ->
-                    val zone = when {
-                        offset.x < size.width * 0.25f -> TapZone.PREVIOUS
-                        offset.x > size.width * 0.75f -> TapZone.NEXT
-                        else -> TapZone.CENTER
-                    }
-                    onTap(zone)
-                }
-            }
+            .pointerInput(Unit) { detectTapGestures { onTap() } }
             .verticalScroll(rememberScrollState())
             .padding(contentPadding),
     ) {
@@ -83,13 +93,20 @@ fun ReaderPageContent(
         ) {
             page.blocks().forEach { block ->
                 when (block) {
-                    is PageBlock.Paragraph -> Text(
-                        text = block.text,
-                        fontFamily = font.fontFamily,
-                        fontSize = fontSize.sp,
-                        lineHeight = lineSpacing.multiplier.em,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
+                    is PageBlock.Paragraph -> if (wordProfile != null) {
+                        WordParagraph(
+                            text = block.text,
+                            profile = wordProfile,
+                            words = words,
+                            selectedKey = selectedWordKey,
+                            style = textStyle,
+                            highlights = wordColors,
+                            onWordClick = onWordClick,
+                            onBlankTap = onTap,
+                        )
+                    } else {
+                        Text(text = block.text, style = textStyle)
+                    }
                     is PageBlock.Image -> BookImage(image = block.image)
                 }
             }
@@ -121,6 +138,16 @@ private fun ReaderPageContentPreview() {
             font = ReaderFont.SERIF,
             onTap = {},
             modifier = Modifier.background(MaterialTheme.colorScheme.background),
+            wordProfile = EnglishProfile,
+            words = mapOf(
+                "alice" to SavedWord(WordStatus.LEARNED, meaning = null),
+                "was" to SavedWord(WordStatus.LEARNED, meaning = null),
+                "beginning" to SavedWord(WordStatus.FAMILIAR, meaning = "começando"),
+                "the" to SavedWord(WordStatus.LEARNED, meaning = null),
+                "to" to SavedWord(WordStatus.IGNORED, meaning = null),
+            ),
+            selectedWordKey = "beginning",
+            wordColors = ReaderTheme.SEPIA.wordColors,
         )
     }
 }

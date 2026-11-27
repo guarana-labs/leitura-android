@@ -8,6 +8,9 @@ import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
+import br.guaranalabs.leitura_android.vocabulary.domain.language.LanguageProfile
+import br.guaranalabs.leitura_android.vocabulary.domain.model.SavedWord
+import br.guaranalabs.leitura_android.vocabulary.domain.model.WordStatus
 import kotlin.math.roundToInt
 
 data class ReaderState(
@@ -29,6 +32,13 @@ data class ReaderState(
 
     val showSettingsSheet: Boolean = false,
     val showIndexSheet: Boolean = false,
+
+    /** Word rules for the book's language; null when its words can't be studied yet (plain text). */
+    val wordProfile: LanguageProfile? = null,
+    /** The user's marked words in the book's language, by key. Words not here are new. */
+    val words: Map<String, SavedWord> = emptyMap(),
+    /** The word whose sheet is open. */
+    val selectedWord: SelectedWord? = null,
 ) {
     val totalPages: Int
         get() = pages.size
@@ -44,4 +54,14 @@ data class ReaderState(
 
     val progressPercent: Int
         get() = if (totalPages == 0) 0 else (currentPage * 100f / totalPages).roundToInt()
+
+    /** The saved status and meaning of the open word (a word never saved is new, without meaning). */
+    val selectedSavedWord: SavedWord
+        get() = selectedWord?.let { words[it.key] } ?: SavedWord(WordStatus.NEW, meaning = null)
 }
+
+/** A tapped word: as written on the page, and the key it's saved under. */
+data class SelectedWord(
+    val text: String,
+    val key: String,
+)

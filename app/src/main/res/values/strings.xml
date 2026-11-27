@@ -114,6 +114,15 @@
     <string name="reader_theme_sepia">Sépia</string>
     <string name="reader_theme_night">Noite</string>
     <string name="reader_theme_system">Automático</string>
+
+    <!-- Words (vocabulary) -->
+    <string name="word_status_new">Nova</string>
+    <string name="word_status_familiar">Familiar</string>
+    <string name="word_status_learned">Aprendida</string>
+    <string name="word_status_ignored">Ignorada</string>
+    <string name="word_meaning">Seu significado</string>
+    <string name="word_meaning_placeholder">Escreva com suas palavras…</string>
+    <string name="word_save_meaning">Salvar significado</string>
     <string name="reader_line_spacing">Espaçamento entre linhas</string>
     <string name="reader_line_spacing_compact">Compacto</string>
     <string name="reader_line_spacing_normal">Normal</string>
