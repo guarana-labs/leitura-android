@@ -1,9 +1,8 @@
 package br.guaranalabs.leitura_android.library.presentation.library
 
 import br.guaranalabs.leitura_android.core.domain.model.Book
+import br.guaranalabs.leitura_android.library.domain.LibraryViewMode
 import java.text.Normalizer
-
-enum class LibraryViewMode { GRID, LIST }
 
 data class LibraryState(
     val books: List<Book> = emptyList(),

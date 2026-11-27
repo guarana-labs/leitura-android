@@ -7,9 +7,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
 import br.guaranalabs.leitura_android.core.navigation.Route
+import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
+import br.guaranalabs.leitura_android.reader.domain.model.ReaderSettings
+import br.guaranalabs.leitura_android.reader.domain.repository.ReaderSettingsRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -20,11 +24,11 @@ private const val TAG = "ReaderViewModel"
 class ReaderViewModel(
     savedStateHandle: SavedStateHandle,
     private val bookRepository: BookRepository,
+    private val settingsRepository: ReaderSettingsRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Route.Reader>()
 
-    // TODO: Persist font, size, theme, spacing and margins with DataStore (they are per device, like on the web).
     private val _state = MutableStateFlow(ReaderState())
     val state = _state.asStateFlow()
 
@@ -32,7 +36,22 @@ class ReaderViewModel(
     val events = _events.receiveAsFlow()
 
     init {
+        // The saved look (size, font, theme…) is applied before the page shows, and kept in sync.
         viewModelScope.launch {
+            settingsRepository.settings.collect { settings ->
+                _state.update {
+                    it.copy(
+                        fontSizeIndex = settings.fontSizeIndex,
+                        font = settings.font,
+                        themeMode = settings.themeMode,
+                        lineSpacing = settings.lineSpacing,
+                        margin = settings.margin,
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            settingsRepository.settings.first()
             val book = bookRepository.getBook(route.bookId).firstOrNull()
             if (book == null) {
                 Log.d(TAG, "init | Book \"${route.bookId}\" not found")
@@ -80,20 +99,25 @@ class ReaderViewModel(
 
             ReaderAction.OnSettingsClicked -> _state.update { it.copy(showSettingsSheet = true) }
             ReaderAction.OnDismissSettings -> _state.update { it.copy(showSettingsSheet = false) }
-            ReaderAction.OnFontSizeDecreased -> _state.update {
-                if (it.canDecreaseFont) it.copy(fontSizeIndex = it.fontSizeIndex - 1) else it
+            // Settings are saved; the screen updates when the saved value comes back.
+            ReaderAction.OnFontSizeDecreased -> saveSettings {
+                it.copy(fontSizeIndex = (it.fontSizeIndex - 1).coerceAtLeast(0))
             }
-            ReaderAction.OnFontSizeIncreased -> _state.update {
-                if (it.canIncreaseFont) it.copy(fontSizeIndex = it.fontSizeIndex + 1) else it
+            ReaderAction.OnFontSizeIncreased -> saveSettings {
+                it.copy(fontSizeIndex = (it.fontSizeIndex + 1).coerceAtMost(READER_FONT_SIZES.lastIndex))
             }
-            is ReaderAction.OnFontSelected -> _state.update { it.copy(font = action.font) }
-            is ReaderAction.OnThemeSelected -> _state.update { it.copy(themeMode = action.mode) }
-            is ReaderAction.OnLineSpacingSelected -> _state.update { it.copy(lineSpacing = action.lineSpacing) }
-            is ReaderAction.OnMarginSelected -> _state.update { it.copy(margin = action.margin) }
+            is ReaderAction.OnFontSelected -> saveSettings { it.copy(font = action.font) }
+            is ReaderAction.OnThemeSelected -> saveSettings { it.copy(themeMode = action.mode) }
+            is ReaderAction.OnLineSpacingSelected -> saveSettings { it.copy(lineSpacing = action.lineSpacing) }
+            is ReaderAction.OnMarginSelected -> saveSettings { it.copy(margin = action.margin) }
 
             ReaderAction.OnIndexClicked -> _state.update { it.copy(showIndexSheet = true) }
             ReaderAction.OnDismissIndex -> _state.update { it.copy(showIndexSheet = false) }
         }
+    }
+
+    private fun saveSettings(transform: (ReaderSettings) -> ReaderSettings) {
+        viewModelScope.launch { settingsRepository.update(transform) }
     }
 
     private fun saveProgress(pageNumber: Int) {

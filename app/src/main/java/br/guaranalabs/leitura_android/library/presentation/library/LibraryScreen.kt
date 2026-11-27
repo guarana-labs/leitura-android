@@ -46,6 +46,7 @@ import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.presentation.components.DeleteBookDialog
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
+import br.guaranalabs.leitura_android.library.domain.LibraryViewMode
 import br.guaranalabs.leitura_android.library.presentation.library.components.BookActionsSheet
 import br.guaranalabs.leitura_android.library.presentation.library.components.ContinueReadingCard
 import br.guaranalabs.leitura_android.library.presentation.library.components.EmptyLibrary

@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
+import br.guaranalabs.leitura_android.library.domain.LibrarySettingsRepository
+import br.guaranalabs.leitura_android.library.domain.LibraryViewMode
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +17,7 @@ private const val TAG = "LibraryViewModel"
 
 class LibraryViewModel(
     private val bookRepository: BookRepository,
+    private val settingsRepository: LibrarySettingsRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LibraryState())
@@ -24,6 +27,9 @@ class LibraryViewModel(
     val events = _events.receiveAsFlow()
 
     init {
+        viewModelScope.launch {
+            settingsRepository.viewMode.collect { viewMode -> _state.update { it.copy(viewMode = viewMode) } }
+        }
         viewModelScope.launch {
             bookRepository.getBooks().collect { books ->
                 // Most recently added first, like the web library.
@@ -74,11 +80,9 @@ class LibraryViewModel(
             }
 
             LibraryAction.OnViewModeToggled -> {
-                // TODO: Remember the choice with DataStore.
-                _state.update {
-                    val next = if (it.viewMode == LibraryViewMode.GRID) LibraryViewMode.LIST else LibraryViewMode.GRID
-                    it.copy(viewMode = next)
-                }
+                val next = if (_state.value.viewMode == LibraryViewMode.GRID) LibraryViewMode.LIST else LibraryViewMode.GRID
+                // Saved; the screen switches when the saved value comes back.
+                viewModelScope.launch { settingsRepository.setViewMode(next) }
             }
 
             is LibraryAction.OnSearchQueryChanged -> {
