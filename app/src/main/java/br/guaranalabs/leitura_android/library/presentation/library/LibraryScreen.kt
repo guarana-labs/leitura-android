@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.presentation.components.DeleteBookDialog
+import br.guaranalabs.leitura_android.core.presentation.components.SearchField
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
 import br.guaranalabs.leitura_android.library.domain.LibraryViewMode
 import br.guaranalabs.leitura_android.library.presentation.library.components.BookActionsSheet
@@ -52,7 +53,6 @@ import br.guaranalabs.leitura_android.library.presentation.library.components.Co
 import br.guaranalabs.leitura_android.library.presentation.library.components.EmptyLibrary
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryGridItem
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryListItem
-import br.guaranalabs.leitura_android.library.presentation.library.components.LibrarySearchField
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
@@ -126,9 +126,10 @@ fun LibraryScreen(
                     },
                 )
                 if (state.books.isNotEmpty()) {
-                    LibrarySearchField(
+                    SearchField(
                         query = state.searchQuery,
                         onQueryChange = { onAction(LibraryAction.OnSearchQueryChanged(it)) },
+                        placeholder = stringResource(R.string.library_search_placeholder),
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                     )
                 }

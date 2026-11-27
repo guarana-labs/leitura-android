@@ -1,4 +1,4 @@
-package br.guaranalabs.leitura_android.library.presentation.library.components
+package br.guaranalabs.leitura_android.core.presentation.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
@@ -20,11 +20,12 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 
-/** Pill-shaped search field that filters the library as the user types. */
+/** Pill-shaped search field that filters a list as the user types (library, words). */
 @Composable
-fun LibrarySearchField(
+fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
+    placeholder: String,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -32,7 +33,7 @@ fun LibrarySearchField(
     TextField(
         value = query,
         onValueChange = onQueryChange,
-        placeholder = { Text(stringResource(R.string.library_search_placeholder)) },
+        placeholder = { Text(placeholder) },
         leadingIcon = { Icon(painterResource(R.drawable.search), contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
@@ -60,8 +61,8 @@ fun LibrarySearchField(
 
 @PreviewLightDark
 @Composable
-private fun LibrarySearchFieldPreview() {
+private fun SearchFieldPreview() {
     LeituraTheme {
-        LibrarySearchField(query = "", onQueryChange = {})
+        SearchField(query = "", onQueryChange = {}, placeholder = "Buscar por título ou autor")
     }
 }
