@@ -106,8 +106,8 @@
     <string name="reader_decrease_font">Diminuir texto</string>
     <string name="reader_increase_font">Aumentar texto</string>
     <string name="reader_font">Fonte</string>
-    <string name="reader_font_sans_hint">Sem serifa, limpa e moderna</string>
     <string name="reader_font_serif_hint">Com serifa, feita para livros digitais</string>
+    <string name="reader_font_classic_hint">Clássica de livro impresso, leitura fluida</string>
     <string name="reader_font_legible_hint">Máxima legibilidade, letras bem distintas</string>
     <string name="reader_theme">Tema de leitura</string>
     <string name="reader_theme_paper">Papel</string>
@@ -154,13 +154,14 @@
     <string name="dictionary_section_title">Dicionário</string>
     <string name="dictionary_section_not_installed">Instale um dicionário em Ajustes → Dicionários para ver traduções aqui.</string>
     <string name="dictionary_section_nothing_found">Nada encontrado no dicionário.</string>
-    <string name="dictionary_section_hint">Toque numa tradução para usá-la como significado. Wiktionary, via WikDict (CC BY-SA).</string>
+    <string name="dictionary_section_credit">Wiktionary, via WikDict (CC BY-SA).</string>
     <string name="dictionary_base_form_of">forma base de %s</string>
-    <plurals name="dictionary_more_senses">
-        <item quantity="one">Mais %d sentido</item>
-        <item quantity="many">Mais %d sentidos</item>
-        <item quantity="other">Mais %d sentidos</item>
+    <plurals name="dictionary_all_senses">
+        <item quantity="one">Ver o sentido</item>
+        <item quantity="many">Ver os %d sentidos</item>
+        <item quantity="other">Ver os %d sentidos</item>
     </plurals>
+    <string name="dictionary_fewer_senses">Mostrar menos</string>
     <string name="pos_noun">substantivo</string>
     <string name="pos_proper_noun">nome próprio</string>
     <string name="pos_verb">verbo</string>

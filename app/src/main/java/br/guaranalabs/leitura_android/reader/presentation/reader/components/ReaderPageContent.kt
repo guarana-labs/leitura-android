@@ -70,7 +70,7 @@ fun ReaderPageContent(
 ) {
     val textStyle = TextStyle(
         fontFamily = font.fontFamily,
-        fontSize = fontSize.sp,
+        fontSize = (fontSize * font.sizeScale).sp,
         lineHeight = lineSpacing.multiplier.em,
         color = MaterialTheme.colorScheme.onBackground,
     )

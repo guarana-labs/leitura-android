@@ -4,8 +4,6 @@ package br.guaranalabs.leitura_android.vocabulary.presentation.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +29,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,7 +50,6 @@ import br.guaranalabs.leitura_android.ui.theme.Shapes
 import br.guaranalabs.leitura_android.ui.theme.Typography
 import br.guaranalabs.leitura_android.vocabulary.domain.model.SavedWord
 import br.guaranalabs.leitura_android.vocabulary.domain.model.WordStatus
-import kotlinx.coroutines.launch
 
 private const val MAX_MEANING_LENGTH = 2000
 
@@ -99,8 +94,6 @@ private fun WordSheetContent(
     val savedMeaning = savedWord.meaning.orEmpty()
     // A new word starts with its own text (the sheet can switch words without closing).
     var meaning by rememberSaveable(word) { mutableStateOf(savedMeaning) }
-    val meaningArea = remember { BringIntoViewRequester() }
-    val scope = rememberCoroutineScope()
 
     Column(
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -135,19 +128,9 @@ private fun WordSheetContent(
             }
         }
 
-        DictionarySection(
-            lookup = dictionary,
-            onTranslationClick = { translation ->
-                meaning = translation
-                // Long entries push the field below the fold: show it, so the tap visibly did something.
-                scope.launch { meaningArea.bringIntoView() }
-            },
-        )
+        DictionarySection(lookup = dictionary)
 
-        Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.bringIntoViewRequester(meaningArea),
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = meaning,
                 onValueChange = { if (it.length <= MAX_MEANING_LENGTH) meaning = it },

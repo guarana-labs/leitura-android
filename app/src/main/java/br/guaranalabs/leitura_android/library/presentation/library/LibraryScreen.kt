@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -52,6 +51,7 @@ import br.guaranalabs.leitura_android.library.presentation.library.components.Co
 import br.guaranalabs.leitura_android.library.presentation.library.components.EmptyLibrary
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryGridItem
 import br.guaranalabs.leitura_android.library.presentation.library.components.LibraryListItem
+import br.guaranalabs.leitura_android.library.presentation.library.components.LibrarySkeleton
 import br.guaranalabs.leitura_android.core.presentation.components.MainNavigationBar
 import br.guaranalabs.leitura_android.core.presentation.components.MainTab
 import br.guaranalabs.leitura_android.core.presentation.components.SearchField
@@ -160,14 +160,15 @@ fun LibraryScreen(
         modifier = modifier.fillMaxSize(),
     ) { innerPadding ->
         when {
-            state.isLoading -> Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-            ) {
-                CircularProgressIndicator()
-            }
+            state.isLoading -> LibrarySkeleton(
+                viewMode = state.viewMode,
+                contentPadding = PaddingValues(
+                    start = if (state.viewMode == LibraryViewMode.GRID) 12.dp else 0.dp,
+                    end = if (state.viewMode == LibraryViewMode.GRID) 12.dp else 0.dp,
+                    top = innerPadding.calculateTopPadding(),
+                    bottom = innerPadding.calculateBottomPadding(),
+                ),
+            )
 
             state.books.isEmpty() -> EmptyLibrary(
                 modifier = Modifier

@@ -1,10 +1,14 @@
 package br.guaranalabs.leitura_android.reader.domain.model
 
-/** Fonts the reader can use. Names are proper names, never translated. */
-enum class ReaderFont(val displayName: String) {
-    SANS("Geist"),
+/**
+ * Fonts the reader can use. Names are proper names, never translated.
+ * [sizeScale] evens out x-height differences, so each size step looks about the same in every font.
+ */
+enum class ReaderFont(val displayName: String, val sizeScale: Float = 1f) {
     // Literata was designed for long reading on screens.
     SERIF("Literata"),
+    // Garamond's small x-height makes it look smaller than Literata at the same size.
+    CLASSIC("EB Garamond", sizeScale = 1.1f),
     LEGIBLE("Atkinson Hyperlegible"),
 }
 

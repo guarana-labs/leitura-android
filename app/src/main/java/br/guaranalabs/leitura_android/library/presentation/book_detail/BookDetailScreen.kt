@@ -3,12 +3,14 @@
 package br.guaranalabs.leitura_android.library.presentation.book_detail
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -16,8 +18,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -38,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,30 +48,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.guaranalabs.leitura_android.R
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.domain.model.Book
+import br.guaranalabs.leitura_android.core.presentation.components.BookCover
 import br.guaranalabs.leitura_android.core.presentation.components.DeleteBookDialog
 import br.guaranalabs.leitura_android.core.presentation.components.PageIndexItem
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
-import br.guaranalabs.leitura_android.core.presentation.util.findActivity
 import br.guaranalabs.leitura_android.core.presentation.util.formatDate
 import br.guaranalabs.leitura_android.core.presentation.util.formatNumber
-import br.guaranalabs.leitura_android.library.presentation.book_detail.components.BookDetailHeader
-import br.guaranalabs.leitura_android.library.presentation.book_detail.components.BookStatsRow
+import br.guaranalabs.leitura_android.library.presentation.book_detail.components.BookStatTiles
 import br.guaranalabs.leitura_android.library.presentation.book_detail.components.ExpandableText
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 import org.koin.compose.viewmodel.koinViewModel
+
+/** Material's small top app bar height; the list starts below it. */
+private val TopBarHeight = 64.dp
+
+/** Share of the row the cover takes; the language/pages/progress tiles take the rest. */
+private const val CoverWidthFraction = 0.58f
+private val CoverTileGap = 12.dp
 
 @Composable
 fun BookDetailScreenRoot(
@@ -101,9 +106,10 @@ fun BookDetailScreen(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
-    // Once the cover header scrolls away, the top bar turns solid and shows the title.
+    // Once the title, cover and tiles scroll away, the top bar shows the title.
     val isHeaderGone by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     val book = state.book
+    val systemBars = WindowInsets.systemBars.asPaddingValues()
 
     // A Surface (not just a background) so texts without an explicit colour get the theme's onSurface.
     Surface(
@@ -120,16 +126,15 @@ fun BookDetailScreen(
                 )
 
                 else -> {
-                    StatusBarIconsEffect(isOverBackdrop = !isHeaderGone)
                     LazyColumn(
                         state = listState,
-                        contentPadding = WindowInsets.navigationBars.asPaddingValues(),
+                        // Starts below the top bar, which is drawn over the list.
+                        contentPadding = PaddingValues(
+                            top = systemBars.calculateTopPadding() + TopBarHeight,
+                            bottom = systemBars.calculateBottomPadding(),
+                        ),
                         modifier = Modifier.fillMaxSize(),
                     ) {
-                        item(key = "header") {
-                            BookDetailHeader(book = book)
-                        }
-
                         item(key = "info") {
                             BookInfo(
                                 book = book,
@@ -166,7 +171,6 @@ fun BookDetailScreen(
 
             BookDetailTopBar(
                 title = book?.title.takeIf { isHeaderGone },
-                isOverBackdrop = book != null && !isHeaderGone,
                 showActions = book != null,
                 onAction = onAction,
             )
@@ -182,23 +186,14 @@ fun BookDetailScreen(
     }
 }
 
-/** Transparent with white icons over the cover backdrop, solid with the book title once it scrolls away. */
+/** Back, edit and more; shows the book title once the one in the page scrolls away. */
 @Composable
 private fun BookDetailTopBar(
     title: String?,
-    isOverBackdrop: Boolean,
     showActions: Boolean,
     onAction: (BookDetailAction) -> Unit,
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
-    val containerColor by animateColorAsState(
-        targetValue = if (isOverBackdrop) Color.Transparent else MaterialTheme.colorScheme.surface,
-        label = "topBarContainer",
-    )
-    val iconColor by animateColorAsState(
-        targetValue = if (isOverBackdrop) Color.White else MaterialTheme.colorScheme.onSurface,
-        label = "topBarIcons",
-    )
 
     TopAppBar(
         title = {
@@ -250,15 +245,15 @@ private fun BookDetailTopBar(
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = containerColor,
+            containerColor = MaterialTheme.colorScheme.surface,
             titleContentColor = MaterialTheme.colorScheme.onSurface,
-            navigationIconContentColor = iconColor,
-            actionIconContentColor = iconColor,
+            navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+            actionIconContentColor = MaterialTheme.colorScheme.onSurface,
         ),
     )
 }
 
-/** Title, author, the language/pages/progress row and the main "read" button. */
+/** Title and author, the cover with the language/pages/progress tiles beside it, and the "read" button. */
 @Composable
 private fun BookInfo(
     book: Book,
@@ -277,7 +272,28 @@ private fun BookInfo(
             modifier = Modifier.padding(top = 4.dp),
         )
 
-        BookStatsRow(book = book, modifier = Modifier.padding(top = 24.dp))
+        BoxWithConstraints(
+            Modifier
+                .padding(top = 20.dp)
+                .fillMaxWidth(),
+        ) {
+            // The cover keeps its 2:3 shape; the tiles take the rest of the width and its height.
+            val coverWidth = (maxWidth - CoverTileGap) * CoverWidthFraction
+            Row(horizontalArrangement = Arrangement.spacedBy(CoverTileGap)) {
+                BookCover(
+                    title = book.title,
+                    author = book.author,
+                    coverPath = book.coverPath,
+                    modifier = Modifier.width(coverWidth),
+                )
+                BookStatTiles(
+                    book = book,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(coverWidth * 1.5f),
+                )
+            }
+        }
 
         val currentPage = book.currentPage
         Button(
@@ -367,22 +383,6 @@ private fun BookAbout(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/** Light status bar icons over the dark cover backdrop; the theme's own once the header scrolls away. */
-@Composable
-private fun StatusBarIconsEffect(isOverBackdrop: Boolean) {
-    val view = LocalView.current
-    val isDarkTheme = isSystemInDarkTheme()
-    if (view.isInEditMode) return
-    val window = view.context.findActivity()?.window ?: return
-
-    DisposableEffect(isOverBackdrop, isDarkTheme) {
-        val controller = WindowCompat.getInsetsController(window, view)
-        val wasLightStatusBars = controller.isAppearanceLightStatusBars
-        controller.isAppearanceLightStatusBars = !isOverBackdrop && !isDarkTheme
-        onDispose { controller.isAppearanceLightStatusBars = wasLightStatusBars }
     }
 }
 

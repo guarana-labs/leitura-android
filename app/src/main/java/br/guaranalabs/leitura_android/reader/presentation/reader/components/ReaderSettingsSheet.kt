@@ -221,7 +221,7 @@ private fun FontOption(
         Text(
             text = "Aa",
             fontFamily = font.fontFamily,
-            fontSize = 24.sp,
+            fontSize = (24 * font.sizeScale).sp,
             modifier = Modifier.width(48.dp),
         )
         Column(Modifier.weight(1f)) {
@@ -334,7 +334,7 @@ private fun ReaderSettingsContentNightPreview() {
                 state = ReaderState(
                     isLoading = false,
                     themeMode = ReaderThemeMode.NIGHT,
-                    font = ReaderFont.SANS,
+                    font = ReaderFont.CLASSIC,
                     fontSizeIndex = 3,
                     lineSpacing = ReaderLineSpacing.RELAXED,
                     margin = ReaderMargin.NARROW,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -49,8 +51,9 @@ private val coverInk = Color(0xFFF5F1E8)
 fun bookCoverColor(title: String): Color = coverColors[title.hashCode().absoluteValue % coverColors.size]
 
 /**
- * Book cover at a fixed 2:3 ratio: the image at [coverPath], or, for books without one (and while
- * it loads), a cover drawn from the title and author, like a cloth-bound book.
+ * Book cover at a fixed 2:3 ratio: the image at [coverPath], or, for books without one, a cover
+ * drawn from the title and author, like a cloth-bound book. While the image decodes, a shimmer
+ * holds its place, so a book with a real cover never flashes the drawn one first.
  */
 @Composable
 fun BookCover(
@@ -61,12 +64,45 @@ fun BookCover(
     elevation: Boolean = true,
 ) {
     val shape = RoundedCornerShape(6.dp)
+    val image by rememberLocalImageState(coverPath)
+    val sizedModifier = modifier.aspectRatio(2f / 3f)
+
+    when (val current = image) {
+        LocalImage.Loading -> Box(sizedModifier.shimmer(shape))
+
+        is LocalImage.Loaded -> Image(
+            bitmap = current.bitmap,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = sizedModifier
+                .then(if (elevation) Modifier.shadow(3.dp, shape) else Modifier)
+                .clip(shape)
+                .border(0.5.dp, Color.White.copy(alpha = 0.12f), shape),
+        )
+
+        LocalImage.Unavailable -> DrawnCover(
+            title = title,
+            author = author,
+            shape = shape,
+            elevation = elevation,
+            modifier = sizedModifier,
+        )
+    }
+}
+
+/** The cloth-bound cover drawn from the title and author, for books without a cover image. */
+@Composable
+private fun DrawnCover(
+    title: String,
+    author: String?,
+    shape: Shape,
+    elevation: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val color = bookCoverColor(title)
-    val image by rememberLocalImage(coverPath)
 
     BoxWithConstraints(
         modifier = modifier
-            .aspectRatio(2f / 3f)
             .then(if (elevation) Modifier.shadow(3.dp, shape) else Modifier)
             .clip(shape)
             .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.82f).compositeOver(Color.Black))))
@@ -75,16 +111,6 @@ fun BookCover(
         val width = maxWidth
         // Very small covers (list rows) only show the colour and the spine.
         val showText = width >= 56.dp
-
-        image?.let { bitmap ->
-            Image(
-                bitmap = bitmap,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            return@BoxWithConstraints
-        }
 
         Row(Modifier.fillMaxSize()) {
             // Spine shadow on the left edge.

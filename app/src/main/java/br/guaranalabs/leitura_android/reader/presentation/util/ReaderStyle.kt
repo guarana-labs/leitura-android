@@ -12,7 +12,7 @@ import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderTheme
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
 import br.guaranalabs.leitura_android.ui.theme.AtkinsonHyperlegible
-import br.guaranalabs.leitura_android.ui.theme.Geist
+import br.guaranalabs.leitura_android.ui.theme.EbGaramond
 import br.guaranalabs.leitura_android.ui.theme.Literata
 
 /** Same palettes as the web reader. Body text stays well above WCAG AA in all three. */
@@ -136,14 +136,14 @@ fun ReaderTheme.colorScheme(): ColorScheme {
 /** The reading fonts. Only the reader uses them; the rest of the app is set in Geist. */
 val ReaderFont.fontFamily: FontFamily
     get() = when (this) {
-        ReaderFont.SANS -> Geist
         ReaderFont.SERIF -> Literata
+        ReaderFont.CLASSIC -> EbGaramond
         ReaderFont.LEGIBLE -> AtkinsonHyperlegible
     }
 
 val ReaderFont.hintRes: Int
     get() = when (this) {
-        ReaderFont.SANS -> R.string.reader_font_sans_hint
         ReaderFont.SERIF -> R.string.reader_font_serif_hint
+        ReaderFont.CLASSIC -> R.string.reader_font_classic_hint
         ReaderFont.LEGIBLE -> R.string.reader_font_legible_hint
     }
