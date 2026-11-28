@@ -152,6 +152,7 @@ fun WordsScreen(
         WordSheet(
             word = selected.word,
             savedWord = selectedSaved,
+            dictionary = state.dictionaryLookup,
             onStatusSelected = { onAction(WordsAction.OnWordStatusSelected(it)) },
             onSaveMeaning = { onAction(WordsAction.OnWordMeaningSaved(it)) },
             onDismiss = { onAction(WordsAction.OnDismissWord) },

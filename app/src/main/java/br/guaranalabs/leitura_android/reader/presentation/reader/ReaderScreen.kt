@@ -142,6 +142,7 @@ fun ReaderScreen(
             WordSheet(
                 word = word.text,
                 savedWord = state.selectedSavedWord,
+                dictionary = state.dictionaryLookup,
                 onStatusSelected = { onAction(ReaderAction.OnWordStatusSelected(it)) },
                 onSaveMeaning = { onAction(ReaderAction.OnWordMeaningSaved(it)) },
                 onDismiss = { onAction(ReaderAction.OnDismissWord) },

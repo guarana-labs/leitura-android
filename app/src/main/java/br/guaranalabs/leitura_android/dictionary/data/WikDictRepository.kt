@@ -6,9 +6,11 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.core.net.toUri
+import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
 import br.guaranalabs.leitura_android.core.domain.util.EmptyResult
 import br.guaranalabs.leitura_android.core.domain.util.Result
 import br.guaranalabs.leitura_android.dictionary.domain.DictionaryError
+import br.guaranalabs.leitura_android.dictionary.domain.DictionaryLookup
 import br.guaranalabs.leitura_android.dictionary.domain.DictionaryRepository
 import br.guaranalabs.leitura_android.dictionary.domain.InstalledDictionary
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +40,7 @@ class WikDictRepository(
     private val directory = File(context.filesDir, "dictionaries")
     private val file = File(directory, "en.sqlite3")
     private val mutex = Mutex()
+    private var lookupDb: SQLiteDatabase? = null
 
     /** null until read from disk the first time; then whether a dictionary is installed. */
     private val state = MutableStateFlow<Loaded?>(null)
@@ -64,6 +67,7 @@ class WikDictRepository(
                     temp.delete()
                     return@withLock Result.Error(error)
                 }
+                closeLookupDatabase()
                 if (!temp.renameTo(file)) {
                     file.delete()
                     if (!temp.renameTo(file)) throw IOException("Couldn't move the dictionary into place")
@@ -83,8 +87,60 @@ class WikDictRepository(
         }
     }
 
+    override suspend fun lookUp(language: BookLanguage, word: String): DictionaryLookup = withContext(Dispatchers.IO) {
+        if (language != BookLanguage.EN) return@withContext DictionaryLookup.Unsupported
+        mutex.withLock {
+            val db = lookupDatabase() ?: return@withLock DictionaryLookup.NotInstalled
+            try {
+                DictionaryLookup.Found(entriesOf(word, rowsFor(db, word)))
+            } catch (e: SQLiteException) {
+                Log.d(TAG, "lookUp | Query failed for \"$word\": ${e.message}")
+                DictionaryLookup.Found(emptyList())
+            }
+        }
+    }
+
+    /** Every row for [word], ignoring capitals, strongest sense first. */
+    private fun rowsFor(db: SQLiteDatabase, word: String): List<WikDictRow> = db.rawQuery(
+        "SELECT written_rep, lexentry, sense, trans_list FROM translation " +
+            "WHERE written_rep = ? COLLATE NOCASE ORDER BY score DESC",
+        arrayOf(word),
+    ).use { cursor ->
+        buildList {
+            while (cursor.moveToNext()) {
+                add(
+                    WikDictRow(
+                        writtenRep = cursor.getString(0).orEmpty(),
+                        lexentry = cursor.getString(1).orEmpty(),
+                        sense = cursor.getString(2).orEmpty(),
+                        transList = cursor.getString(3).orEmpty(),
+                    ),
+                )
+            }
+        }
+    }
+
+    /** The installed file, opened once and kept open for lookups; null when there is none. Call under [mutex]. */
+    private fun lookupDatabase(): SQLiteDatabase? {
+        lookupDb?.let { return it }
+        if (!file.exists()) return null
+        return try {
+            open(file, writable = false).also { lookupDb = it }
+        } catch (e: SQLiteException) {
+            Log.d(TAG, "lookupDatabase | Unreadable dictionary: ${e.message}")
+            null
+        }
+    }
+
+    /** Call under [mutex], before the file is replaced or deleted. */
+    private fun closeLookupDatabase() {
+        lookupDb?.close()
+        lookupDb = null
+    }
+
     override suspend fun remove(): Unit = withContext(Dispatchers.IO) {
         mutex.withLock {
+            closeLookupDatabase()
             file.delete()
             state.value = Loaded(null)
             Log.d(TAG, "remove | Dictionary removed")

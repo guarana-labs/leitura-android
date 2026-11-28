@@ -1,5 +1,6 @@
 package br.guaranalabs.leitura_android.dictionary.domain
 
+import br.guaranalabs.leitura_android.core.domain.model.BookLanguage
 import br.guaranalabs.leitura_android.core.domain.util.EmptyResult
 import br.guaranalabs.leitura_android.core.domain.util.Error
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,9 @@ interface DictionaryRepository {
     suspend fun install(fileUri: String): EmptyResult<DictionaryError>
 
     suspend fun remove()
+
+    /** What the dictionary has for [word], a word key in [language] ("saw", already lowercase). */
+    suspend fun lookUp(language: BookLanguage, word: String): DictionaryLookup
 }
 
 data class InstalledDictionary(

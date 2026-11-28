@@ -1,5 +1,6 @@
 package br.guaranalabs.leitura_android.vocabulary.presentation.words
 
+import br.guaranalabs.leitura_android.dictionary.domain.DictionaryLookup
 import br.guaranalabs.leitura_android.vocabulary.domain.model.SavedWord
 import br.guaranalabs.leitura_android.vocabulary.domain.model.WordEntry
 import br.guaranalabs.leitura_android.vocabulary.domain.model.WordStatus
@@ -14,6 +15,8 @@ data class WordsState(
     val searchQuery: String = "",
     /** The word whose sheet is open (its latest status and meaning come from [words]). */
     val selectedWord: WordEntry? = null,
+    /** What the dictionary has for [selectedWord]; null while looking it up. */
+    val dictionaryLookup: DictionaryLookup? = null,
 ) {
     /** How many words have each status (for the filter chips). */
     val countByStatus: Map<WordStatus, Int> = words.groupingBy { it.saved.status }.eachCount()
