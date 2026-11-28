@@ -156,3 +156,11 @@ Open the project in Android Studio and run it, or from a terminal:
 - English word forms: [AGID](http://wordlist.aspell.net/agid-readme/), © Kevin Atkinson
   (licence in `app/src/main/assets/agid/README.txt`)
 - Typefaces: Geist, Literata and Atkinson Hyperlegible Next, under the SIL Open Font License
+
+## License
+
+Leitura is free software, licensed under the [GNU General Public License v3.0](LICENSE) or (at
+your option) any later version, like [AnkiDroid](https://github.com/ankidroid/Anki-Android). You
+can use, study, share and change it; apps built from it must be released under the same licence.
+
+The data and fonts listed in the credits keep their own licences.
