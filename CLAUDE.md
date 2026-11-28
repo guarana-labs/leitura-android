@@ -44,7 +44,8 @@ br.guaranalabs.leitura_android/
 │   └── presentation/        components/ (BookCover, BookProgress...) and util/ (ObserveAsEvents, format)
 ├── <feature>/               library (library, book_detail, edit_book), import_book, reader
 │                            (import_book/data/epub: the EPUB parser, plain Kotlin + Jsoup, unit-tested;
-│                             explained step by step in docs/epub-extraction.md — keep it in sync)
+│                             explained step by step in docs/epub-extraction.md — keep it in sync;
+│                             how the reader colours and taps words: docs/word-rendering.md)
 │   ├── data/                Repository implementations, DTOs, Room entities/DAOs, mappers
 │   ├── domain/              Models and repository interfaces (no Android/framework code)
 │   ├── di/                  <feature>Module (Koin)

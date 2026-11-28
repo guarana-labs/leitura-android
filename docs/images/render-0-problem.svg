@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="960" height="380" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">The puzzle: a paragraph is one block, not a row of words</text>
+
+  <!-- Website -->
+  <text x="32" y="92" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">ON THE WEBSITE</text>
+  <rect x="32" y="104" width="420" height="190" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <text x="52" y="134" fill="#F4D35E" font-size="13" font-family="ui-monospace, Menlo, Consolas, monospace">&lt;p&gt;</text>
+  <g font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">
+    <rect x="52" y="150" width="62" height="34" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD"/>
+    <text x="83" y="172" fill="#e6e6e6" text-anchor="middle">Alice</text>
+    <rect x="122" y="150" width="44" height="34" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD"/>
+    <text x="144" y="172" fill="#e6e6e6" text-anchor="middle">was</text>
+    <rect x="174" y="150" width="94" height="34" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD"/>
+    <text x="221" y="172" fill="#e6e6e6" text-anchor="middle">beginning</text>
+    <rect x="276" y="150" width="30" height="34" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD"/>
+    <text x="291" y="172" fill="#e6e6e6" text-anchor="middle">to</text>
+    <rect x="314" y="150" width="44" height="34" rx="6" fill="#58C4DD" fill-opacity="0.15" stroke="#58C4DD"/>
+    <text x="336" y="172" fill="#e6e6e6" text-anchor="middle">get</text>
+  </g>
+  <text x="52" y="214" fill="#e6e6e6" font-size="13">Every word is its own element (a &lt;span&gt;).</text>
+  <text x="52" y="236" fill="#8b919c" font-size="13">The browser already knows where each one is:</text>
+  <text x="52" y="256" fill="#8b919c" font-size="13">colour = a CSS class, tap = "which span was hit?"</text>
+
+  <!-- Android -->
+  <text x="508" y="92" fill="#8b919c" font-size="13" font-weight="600" letter-spacing="1">IN THE APP (COMPOSE)</text>
+  <rect x="508" y="104" width="420" height="190" rx="12" fill="#1f2229" stroke="#2e323b"/>
+  <rect x="528" y="150" width="300" height="34" rx="6" fill="none" stroke="#e6e6e6" stroke-opacity="0.6" stroke-dasharray="5 4"/>
+  <text x="540" y="172" fill="#e6e6e6" font-size="14" font-family="ui-monospace, Menlo, Consolas, monospace">Alice was beginning to get</text>
+  <text x="840" y="172" fill="#FC6255" font-size="24" font-weight="700">?</text>
+  <text x="528" y="214" fill="#e6e6e6" font-size="13">The whole paragraph is one Text: one shape.</text>
+  <text x="528" y="236" fill="#8b919c" font-size="13">Nothing on screen is "the word beginning".</text>
+  <text x="528" y="256" fill="#8b919c" font-size="13">To colour or tap a word, we have to find it ourselves.</text>
+
+  <text x="32" y="334" fill="#F4D35E" font-size="14" font-weight="600">The idea:</text>
+  <text x="112" y="334" fill="#e6e6e6" font-size="14">ask the text where each letter landed, draw our own rectangles behind the words,</text>
+  <text x="112" y="356" fill="#e6e6e6" font-size="14">and when a finger touches the paragraph, check which rectangle it fell in.</text>
+</svg>
