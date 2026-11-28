@@ -116,7 +116,7 @@ class WikDictRepository(
                     emptyList()
                 }
             }
-            DictionaryLookup.Found(lookUpWord(word, source))
+            DictionaryLookup.Found(lookUpWord(word, source, profile::baseFormCandidates))
         }
     }
 

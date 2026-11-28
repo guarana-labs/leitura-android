@@ -32,6 +32,12 @@ interface LanguageProfile {
 
     /** The forms in one line of [wordFormsAsset]. */
     fun parseWordForms(line: String): List<WordForm> = emptyList()
+
+    /**
+     * Guesses at the base word of [word] by spelling rules, for words the form list doesn't know
+     * ("blogged" → blog, blogge, blogg). Most guesses aren't words: the dictionary keeps the real ones.
+     */
+    fun baseFormCandidates(word: String): List<String> = emptyList()
 }
 
 /**

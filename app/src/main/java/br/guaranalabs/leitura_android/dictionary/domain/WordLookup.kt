@@ -17,11 +17,18 @@ interface DictionarySource {
  *
  * 1. the entries for the word as written;
  * 2. the entries for its base words (from the language's form list), keeping only the senses of
- *    the right part of speech: "saw" is a form of the *verb* see, so the noun "diocese" is left out.
+ *    the right part of speech: "saw" is a form of the *verb* see, so the noun "diocese" is left out;
+ * 3. only when both found nothing: spelling-rule guesses ([baseFormCandidates]) that the dictionary
+ *    has ("blogged" → blog). Never earlier, because rules can be wrong in ways the dictionary can't
+ *    catch: "news" minus "s" is "new", a real word.
  *
  * Base forms come first: for an inflected word that's usually the meaning in the sentence.
  */
-fun lookUpWord(key: String, source: DictionarySource): List<DictionaryEntry> {
+fun lookUpWord(
+    key: String,
+    source: DictionarySource,
+    baseFormCandidates: (String) -> List<String> = { emptyList() },
+): List<DictionaryEntry> {
     val exact = source.entries(key)
     val baseEntries = source.basesOf(key)
         // "leaves" → leave as a verb and as a noun: one entry with both kinds of senses.
@@ -32,7 +39,11 @@ fun lookUpWord(key: String, source: DictionarySource): List<DictionaryEntry> {
                 if (senses.isEmpty()) null else entry.copy(baseOf = key, senses = senses)
             }
         }
-    return baseEntries + exact
+    if (exact.isNotEmpty() || baseEntries.isNotEmpty()) return baseEntries + exact
+
+    return baseFormCandidates(key).flatMap { candidate ->
+        source.entries(candidate).map { it.copy(baseOf = key) }
+    }
 }
 
 /** Form lists say "adjective" for adjectives and adverbs alike ("well" → better). */

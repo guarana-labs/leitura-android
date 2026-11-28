@@ -87,6 +87,33 @@ class WordLookupTest {
     }
 
     @Test
+    fun `spelling rules are the fallback when nothing else matched`() {
+        val rules: (String) -> List<String> = { word -> listOf(word.removeSuffix("ged"), word.removeSuffix("ed")) }
+        val withBlog = object : DictionarySource by source {
+            override fun entries(word: String) = if (word == "blog") listOf(entry("blog", sense(PartOfSpeech.NOUN, "website", "blog"))) else emptyList()
+        }
+
+        val entries = lookUpWord("blogged", withBlog, rules)
+
+        assertEquals(listOf("blog"), entries.map { it.headword })
+        assertEquals("blogged", entries.single().baseOf)
+    }
+
+    @Test
+    fun `spelling rules aren't used when the word has its own entry`() {
+        // "news" minus "s" is "new": a real word, but the wrong one.
+        val withNews = object : DictionarySource by source {
+            override fun entries(word: String) = when (word) {
+                "news" -> listOf(entry("news", sense(PartOfSpeech.NOUN, "new information", "notícias")))
+                "new" -> listOf(entry("new", sense(PartOfSpeech.ADJECTIVE, "recently made", "novo")))
+                else -> emptyList()
+            }
+        }
+
+        assertEquals(listOf("news"), lookUpWord("news", withNews) { listOf("new") }.map { it.headword })
+    }
+
+    @Test
     fun `an unknown word finds nothing`() {
         assertEquals(emptyList<DictionaryEntry>(), lookUpWord("alice", source))
     }
