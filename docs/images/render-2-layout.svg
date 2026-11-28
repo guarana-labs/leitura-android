@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#F4D35E"/>
+    </marker>
+  </defs>
+  <rect width="960" height="430" rx="16" fill="#16181d"/>
+  <text x="32" y="46" fill="#e6e6e6" font-size="21" font-weight="600">Step 2 · From positions to pixels: ask the layout</text>
+  <text x="32" y="74" fill="#8b919c" font-size="13">After Compose lays the paragraph out, it hands us a TextLayoutResult: it knows where every character landed.</text>
+
+  <!-- Paragraph area -->
+  <rect x="32" y="96" width="560" height="236" rx="12" fill="#f2efe6"/>
+  <!-- line 1 box -->
+  <rect x="52" y="112" width="520" height="66" fill="#c792ea" fill-opacity="0.08" stroke="#9b6fc7" stroke-dasharray="4 4"/>
+  <rect x="52" y="178" width="520" height="66" fill="#c792ea" fill-opacity="0.04" stroke="#9b6fc7" stroke-dasharray="4 4"/>
+  <rect x="52" y="244" width="520" height="66" fill="#c792ea" fill-opacity="0.08" stroke="#9b6fc7" stroke-dasharray="4 4"/>
+  <!-- baselines -->
+  <line x1="52" y1="156" x2="572" y2="156" stroke="#FC6255" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <line x1="52" y1="222" x2="572" y2="222" stroke="#FC6255" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <line x1="52" y1="288" x2="572" y2="288" stroke="#FC6255" stroke-width="1.5" stroke-dasharray="6 3"/>
+
+  <!-- Each word gets a fixed width (textLength), so the marks line up whatever font renders it. -->
+  <g font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#2b2a27">
+    <text x="62" y="156" textLength="74" lengthAdjust="spacingAndGlyphs">Alice</text>
+    <text x="148" y="156" textLength="48" lengthAdjust="spacingAndGlyphs">was</text>
+    <text x="208" y="156" textLength="126" lengthAdjust="spacingAndGlyphs">beginning</text>
+    <text x="348" y="156" textLength="26" lengthAdjust="spacingAndGlyphs">to</text>
+    <text x="386" y="156" textLength="42" lengthAdjust="spacingAndGlyphs">get</text>
+    <text x="62" y="222" textLength="54" lengthAdjust="spacingAndGlyphs">very</text>
+    <text x="128" y="222" textLength="66" lengthAdjust="spacingAndGlyphs">tired</text>
+    <text x="206" y="222" textLength="28" lengthAdjust="spacingAndGlyphs">of</text>
+    <text x="246" y="222" textLength="42" lengthAdjust="spacingAndGlyphs">the</text>
+    <text x="300" y="222" textLength="88" lengthAdjust="spacingAndGlyphs">rabbit-</text>
+    <text x="62" y="288" textLength="58" lengthAdjust="spacingAndGlyphs">hole</text>
+    <text x="122" y="288" textLength="190" lengthAdjust="spacingAndGlyphs">, and of sitting.</text>
+  </g>
+
+  <!-- the word "beginning": x from 206 to 336 -->
+  <line x1="206" y1="112" x2="206" y2="178" stroke="#F4D35E" stroke-width="2"/>
+  <line x1="336" y1="112" x2="336" y2="178" stroke="#F4D35E" stroke-width="2"/>
+
+  <!-- wrapped word rabbit- / hole -->
+  <rect x="296" y="198" width="96" height="32" rx="4" fill="none" stroke="#58C4DD" stroke-width="2"/>
+  <rect x="58" y="264" width="66" height="32" rx="4" fill="none" stroke="#58C4DD" stroke-width="2"/>
+
+  <!-- Labels on the right -->
+  <g font-size="13">
+    <text x="616" y="118" fill="#e6e6e6" font-weight="600">What we ask, per word</text>
+    <text x="616" y="146" fill="#F4D35E">getHorizontalPosition(start)</text>
+    <text x="616" y="164" fill="#8b919c">and (end): where it begins and ends, in x</text>
+    <text x="616" y="192" fill="#FC6255">getLineBaseline(line)</text>
+    <text x="616" y="210" fill="#8b919c">the line the letters sit on</text>
+    <text x="616" y="238" fill="#c792ea">getLineTop / getLineBottom</text>
+    <text x="616" y="256" fill="#8b919c">the line's full height (with the spacing)</text>
+    <text x="616" y="284" fill="#58C4DD">getLineForOffset(start) ≠ (end - 1)?</text>
+    <text x="616" y="302" fill="#8b919c">the word wrapped: one rectangle per line</text>
+    <text x="626" y="320" fill="#8b919c">("rabbit-" here, "hole" on the next)</text>
+  </g>
+
+  <path d="M271 94 L271 108" stroke="#F4D35E" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="271" y="90" fill="#F4D35E" font-size="12" text-anchor="middle">"beginning": x 206 → 336</text>
+
+  <text x="32" y="368" fill="#F4D35E" font-size="13.5" font-weight="600">Runs when the text is laid out:</text>
+  <text x="244" y="368" fill="#8b919c" font-size="13.5">opening the page, a new font size, font, spacing or margin, rotating the phone.</text>
+  <text x="32" y="392" fill="#8b919c" font-size="13.5">Not when you change a word's status: the letters didn't move, so the rectangles are still right.</text>
+  <text x="32" y="414" fill="#8b919c" font-size="12">(The numbers are illustrative; real ones are pixels on your screen.)</text>
+</svg>

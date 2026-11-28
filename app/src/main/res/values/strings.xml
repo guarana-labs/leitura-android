@@ -114,6 +114,33 @@
     <string name="reader_theme_sepia">Sépia</string>
     <string name="reader_theme_night">Noite</string>
     <string name="reader_theme_system">Automático</string>
+
+    <!-- Words (vocabulary) -->
+    <string name="word_status_new">Nova</string>
+    <string name="word_status_familiar">Familiar</string>
+    <string name="word_status_learned">Aprendida</string>
+    <string name="word_status_ignored">Ignorada</string>
+    <string name="word_meaning">Seu significado</string>
+    <string name="word_meaning_placeholder">Escreva com suas palavras…</string>
+    <string name="word_save_meaning">Salvar significado</string>
+
+    <!-- Main navigation -->
+    <string name="nav_library">Biblioteca</string>
+    <string name="nav_words">Palavras</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_empty_title">Nada para ajustar ainda</string>
+    <string name="settings_empty_description">As opções do app vão aparecer aqui.</string>
+
+    <!-- Words screen -->
+    <string name="words_title">Palavras</string>
+    <string name="words_search_placeholder">Buscar palavra ou significado</string>
+    <string name="words_filter_all">Todas</string>
+    <string name="words_none_found">Nenhuma palavra encontrada.</string>
+    <string name="words_empty_title">Nenhuma palavra salva ainda</string>
+    <string name="words_empty_description">Ao ler um livro em inglês, toque em uma palavra para marcar o status ou anotar um significado. Ela aparece aqui.</string>
     <string name="reader_line_spacing">Espaçamento entre linhas</string>
     <string name="reader_line_spacing_compact">Compacto</string>
     <string name="reader_line_spacing_normal">Normal</string>

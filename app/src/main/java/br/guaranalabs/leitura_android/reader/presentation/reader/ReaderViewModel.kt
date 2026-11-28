@@ -10,6 +10,9 @@ import br.guaranalabs.leitura_android.core.navigation.Route
 import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderSettings
 import br.guaranalabs.leitura_android.reader.domain.repository.ReaderSettingsRepository
+import br.guaranalabs.leitura_android.vocabulary.domain.language.languageProfileFor
+import br.guaranalabs.leitura_android.vocabulary.domain.model.SavedWord
+import br.guaranalabs.leitura_android.vocabulary.domain.repository.WordRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +28,7 @@ class ReaderViewModel(
     savedStateHandle: SavedStateHandle,
     private val bookRepository: BookRepository,
     private val settingsRepository: ReaderSettingsRepository,
+    private val wordRepository: WordRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Route.Reader>()
@@ -64,6 +68,11 @@ class ReaderViewModel(
             // Out-of-range page numbers go to the nearest valid page.
             val startPage = route.pageNumber.coerceIn(1, pages.size.coerceAtLeast(1))
 
+            // Words can be studied only in languages with a profile (English for now).
+            val profile = languageProfileFor(book.language)
+            // Loaded before the page shows, so the words don't flash from "new" to their colour.
+            val words = if (profile != null) wordRepository.observeWords(book.language).first() else emptyMap()
+
             _state.update {
                 it.copy(
                     isLoading = false,
@@ -71,9 +80,15 @@ class ReaderViewModel(
                     pages = pages,
                     pageSummaries = summaries,
                     currentPage = startPage,
+                    wordProfile = profile,
+                    words = words,
                 )
             }
             bookRepository.saveProgress(book.id, startPage)
+
+            if (profile != null) {
+                wordRepository.observeWords(book.language).collect { saved -> _state.update { it.copy(words = saved) } }
+            }
         }
     }
 
@@ -113,7 +128,30 @@ class ReaderViewModel(
 
             ReaderAction.OnIndexClicked -> _state.update { it.copy(showIndexSheet = true) }
             ReaderAction.OnDismissIndex -> _state.update { it.copy(showIndexSheet = false) }
+
+            is ReaderAction.OnWordClicked -> {
+                val profile = _state.value.wordProfile ?: return
+                _state.update { it.copy(selectedWord = SelectedWord(text = action.text, key = profile.normalize(action.text))) }
+            }
+            is ReaderAction.OnWordStatusSelected -> {
+                val current = _state.value
+                saveWord(current.selectedSavedWord.copy(status = action.status))
+            }
+            is ReaderAction.OnWordMeaningSaved -> {
+                val current = _state.value
+                saveWord(current.selectedSavedWord.copy(meaning = action.meaning.trim().ifEmpty { null }))
+                _state.update { it.copy(selectedWord = null) }
+            }
+            ReaderAction.OnDismissWord -> _state.update { it.copy(selectedWord = null) }
         }
+    }
+
+    /** Saves the open word; the page recolours when the saved words come back from the database. */
+    private fun saveWord(word: SavedWord) {
+        val state = _state.value
+        val selected = state.selectedWord ?: return
+        val language = state.wordProfile?.language ?: return
+        viewModelScope.launch { wordRepository.saveWord(language, selected.key, word) }
     }
 
     private fun saveSettings(transform: (ReaderSettings) -> ReaderSettings) {
