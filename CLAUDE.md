@@ -14,7 +14,12 @@ Android app: Material 3, bottom sheets, swipe gestures, FABs, edge-to-edge, imme
 The interface is in **Brazilian Portuguese** (pt-BR strings). Code, comments, commits, docs and
 data values (e.g. word statuses stored as `new/familiar/learned/ignored`) are in **English**.
 
-## What exists (as of 2026-11)
+The repository is **public** (`github.com/guarana-labs/leitura-android`) and licensed under the
+**GPL v3 or later**, like AnkiDroid (`LICENSE`). The README introduces the app to newcomers first
+(pitch, "how it feels to use" with phone screenshots in `docs/images/screenshots/`), technical
+details after. Keep it in sync when user-visible features change.
+
+## What exists (as of 2026-11-28)
 
 - **Library** (`library/`): grid/list (remembered), search by title/author, "Continuar lendo",
   long-press actions, book page (blurred cover header, stats row, Sobre/Índice tabs), edit book.
@@ -33,8 +38,11 @@ data values (e.g. word statuses stored as `new/familiar/learned/ignored`) are in
 - **Dictionary** (`dictionary/`): the user imports WikDict's `en-pt.sqlite3` in Ajustes →
   Dicionários (copied to private storage, indexed, plus a `word_forms` table built from AGID,
   `assets/agid/infl.txt`). The word sheet shows the entries (base forms first, "forma base de…",
-  part of speech in Portuguese); tapping a translation fills the meaning field. Single words only
-  (MVP): no phrases, names or context.
+  only the senses of the base's part of speech, part of speech in Portuguese, 3 senses then "Mais N
+  sentidos"); tapping a translation fills the meaning field and scrolls it into view (not saved
+  until "Salvar significado"). Lookup order: word as written + AGID base forms; suffix rules
+  (`EnglishProfile.baseFormCandidates`) only when both found nothing. Single words only (MVP, the
+  user's explicit scope): no phrases, names, contractions or sentence context.
 - **Main navigation**: bottom bar with Biblioteca, Palavras (saved words: filters by status,
   search, edit with the same sheet) and Ajustes (dictionary).
 - **Docs**: `docs/epub-extraction.md` (how EPUBs become pages), `docs/word-rendering.md`
@@ -45,10 +53,22 @@ data values (e.g. word statuses stored as `new/familiar/learned/ignored`) are in
 
 ## Next / planned
 
-- **Dictionary, later**: downloading the file from the app instead of importing it (needs public
-  hosting, e.g. Cloudflare R2), phrases ("give up"), contractions, other languages (German form list
-  like the web's LanguageTool data). Optional: a "Traduzir" button using Android's process-text
-  intent. **Do not use dict.cc** (no redistribution). WikDict is CC BY-SA: keep the visible credit.
+- **Dictionary, later** (each its own small branch):
+  - **Form labels** ("passado de know", "plural de child"): AGID's slot position gives them
+    (verbs: past | participle | -ing | 3rd person, or 3 slots when past = participle; nouns: plural;
+    adjectives: comparative | superlative). "be" needs a special case (8 slots: was | were | been |
+    being | am | are | is | are). Unchanged forms (put, read, cut) get no label. Tested on real
+    AGID data: the labels are right. Needs a new `word_forms` column and a re-import.
+  - **Sense order**: WikDict's score sometimes hides the right sense (for "left", "partir" is behind
+    "Mais 4 sentidos").
+  - Compound plurals (servicewomen) find nothing.
+  - **Downloadable packs** instead of importing the file (needs public hosting, e.g. Cloudflare R2):
+    build one pack per language pair on the computer with WikDict + the `word_forms` table already
+    filled + the index, then drop AGID from the app's assets. Never a separate AGID download.
+  - Phrases ("give up"), contractions, other languages (German form list like the web's
+    LanguageTool data). Optional: a "Traduzir" button using Android's process-text intent.
+  - **Do not use dict.cc** (no redistribution). WikDict is CC BY-SA: keep the visible credit.
+- First release (git tag + APK on GitHub) once someone outside can install it.
 - Later: backup/restore (export file), "Open with Leitura" (EPUB intent), German language profile,
   PDF import (needs research: `PdfRenderer` has no text extraction on minSdk 30), TalkBack access to
   single words, OFL licence files for the fonts.
@@ -134,15 +154,20 @@ Rules:
 - Branches off `main`: `feature/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`; merged through
   PRs that **the user opens on GitHub**. I prepare the PR title (a conventional-commit line) and a
   short description: one intro sentence, bold-labelled bullets of the main things, and a
-  "Not in this PR:" line. Branches already merged up to PR #5 (words feature).
+  "Not in this PR:" line. Everything is merged up to PR #8 (#6 dictionary, #7 README, #8 GPL).
 - Conventional commits, lowercase, imperative, describing the user-visible result
   (`feat: …`, `fix: …`, `refactor: …`, `style: …`, `docs: …`, `chore: …`).
 - **One commit per feature, never grouped**: the history must show what each commit brought. When
-  splitting finished work, each commit must compile on its own (back up, rebuild step by step,
-  verify the end result equals the backup).
+  splitting finished work, each commit must compile on its own. What worked well: snapshot the
+  index after each finished step (`git add -A; git write-tree`), then rebuild the history in a
+  separate `git worktree` with `git read-tree -u --reset <tree>`, building each commit there
+  (copy `local.properties` into the worktree; delete it afterwards with a `\\?\` path, the build
+  folders exceed Windows' path limit). Check the final tree equals the working copy.
 - **Commit only when the user asks.** When correcting a just-made, unpushed commit, prefer amending
-  over a fix-up commit. Never push or force-push unless asked (this terminal has no GitHub login:
-  the user pushes from GitHub Desktop, or `gh` once installed and logged in).
+  over a fix-up commit. Never push or force-push unless asked. This terminal has no GitHub login:
+  the user pushes from GitHub Desktop. Fetching works because the repo is public:
+  `$env:GIT_TERMINAL_PROMPT="0"; git -c credential.helper= fetch origin --prune`.
+- **Check the current branch before committing** (a commit once landed on `main` by mistake).
 - `git` isn't on PATH: prepend
   `C:\Users\gabri\AppData\Local\GitHubDesktop\app-3.7.0\resources\app\git\cmd`.
 
@@ -165,9 +190,17 @@ Testing on the user's phone (Xiaomi, adb serial `dihqp77x6lnnhytk`, adb at
 - **Never change the phone's settings** (rotation, security…) and never unlock it (ask the user).
   Don't interact with notifications or other apps; avoid looking at personal content.
 - The phone holds the user's real books, words and settings: note their state before a test and put
-  everything back afterwards (theme, words marked during tests, imports not saved).
-- Render SVG diagrams for checking with headless Edge
-  (`msedge --headless=new --screenshot=out.png --window-size=W,H file:///…svg`).
+  everything back afterwards (theme, words marked during tests, imports not saved), unless the user
+  says it's fine to use the app freely. Even then, don't change many of their words in bulk.
+- **Take a screenshot (or dump the UI) before pressing Back**: an extra Back leaves the app, and the
+  next taps land on the home screen. Close a sheet with one Back only when it's known to be open.
+  Wait ~3 s after launching the app before tapping.
+- WikDict's `en-pt.sqlite3` is already in the phone's `Download` folder and imported in the app.
+- README screenshots: crop the status bar (top 130 px of 2392, it shows the user's notification
+  icons), resize to 720 px wide JPG. Avoid pages with crude passages.
+- Render SVG diagrams or images for checking with headless Edge
+  (`msedge --headless=new --screenshot=out.png --window-size=W,H file:///…svg`). For SVGs that use
+  the app's fonts, copy the `.ttf` next to the SVG and load it with `@font-face`.
 
 ## Working with the user
 
@@ -175,3 +208,10 @@ Testing on the user's phone (Xiaomi, adb serial `dihqp77x6lnnhytk`, adb at
 - Downloading any file (icons, data) needs explicit OK, stating name, source and size.
 - The user tests on the phone and often reports with screenshots; visual polish matters
   (readability, consistent rounded corners, light icons, Material patterns).
+- When asked to explain how something works, a "3Blue1Brown style" doc in `docs/` (question first,
+  step by step, real data) is what the user likes; for one-off explanations a page or mockup is fine.
+- Social media / promo images: colourful and friendly, not corporate; titles in Literata (the
+  reader's serif); text in Portuguese. A "Procura-se designer" post was drafted in three
+  anime-style versions (manga page, wanted poster, night sky) with an original chibi reader girl.
+- The user may continue on a different Claude account: this file is the handover, so keep it
+  current at the end of each piece of work.
