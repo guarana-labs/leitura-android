@@ -39,6 +39,41 @@ class EnglishProfileTest {
     }
 
     @Test
+    fun `base form guesses undo English endings`() {
+        val expected = mapOf(
+            "blogged" to "blog",
+            "worked" to "work",
+            "liked" to "like",
+            "stopped" to "stop",
+            "tried" to "try",
+            "making" to "make",
+            "running" to "run",
+            "lying" to "lie",
+            "taller" to "tall",
+            "happier" to "happy",
+            "biggest" to "big",
+            "studies" to "study",
+            "knives" to "knife",
+            "boxes" to "box",
+            "books" to "book",
+            "quickly" to "quick",
+            "happily" to "happy",
+            "alice's" to "alice",
+        )
+        expected.forEach { (word, base) ->
+            val candidates = EnglishProfile.baseFormCandidates(word)
+            assert(base in candidates) { "\"$word\" should guess \"$base\", got $candidates" }
+        }
+    }
+
+    @Test
+    fun `base form guesses never include the word itself or a lone letter`() {
+        assertEquals(emptyList<String>(), EnglishProfile.baseFormCandidates("glass"))
+        assertEquals(false, "s" in EnglishProfile.baseFormCandidates("ss"))
+        assertEquals(false, "a" in EnglishProfile.baseFormCandidates("as"))
+    }
+
+    @Test
     fun `only English has a profile for now`() {
         br.guaranalabs.leitura_android.core.domain.model.BookLanguage.entries.forEach { language ->
             val profile = languageProfileFor(language)

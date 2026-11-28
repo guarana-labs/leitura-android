@@ -24,6 +24,41 @@ object EnglishProfile : LanguageProfile {
             .replace('’', '\'')
             .lowercase(Locale.ENGLISH)
     }
+
+    /** AGID: every English base word with its inflected forms (see [Agid]). */
+    override val wordFormsAsset = "agid/infl.txt"
+
+    override fun parseWordForms(line: String): List<WordForm> = Agid.parseLine(line)
+
+    /**
+     * English endings, undone every way they could have been added: "-ed" can be plain (worked),
+     * after an e (liked), with a doubled consonant (stopped) or from a y (tried).
+     */
+    override fun baseFormCandidates(word: String): List<String> {
+        val candidates = mutableListOf<String>()
+        fun stem(suffix: String) = word.removeSuffix(suffix)
+        fun undoubled(stem: String) =
+            if (stem.length >= 3 && stem.last() == stem[stem.length - 2] && stem.last() !in "aeiou") stem.dropLast(1) else null
+
+        if (word.endsWith("'s")) candidates += stem("'s") // Alice's ("girls'" never gets here: edge apostrophes aren't part of words)
+        for (suffix in listOf("ed", "ing", "er", "est")) {
+            if (!word.endsWith(suffix)) continue
+            val stem = stem(suffix)
+            candidates += stem // worked, working, taller
+            candidates += stem + "e" // liked, making, later
+            undoubled(stem)?.let { candidates += it } // stopped, running, bigger
+            if (stem.endsWith("i")) candidates += stem.dropLast(1) + "y" // tried, happier, happiest
+            if (suffix == "ing" && stem.endsWith("y")) candidates += stem.dropLast(1) + "ie" // lying
+        }
+        if (word.endsWith("ies")) candidates += listOf(stem("ies") + "y", stem("s")) // studies, ties
+        if (word.endsWith("ves")) candidates += listOf(stem("ves") + "f", stem("ves") + "fe") // leaves, knives
+        if (word.endsWith("es")) candidates += stem("es") // boxes
+        if (word.endsWith("s") && !word.endsWith("ss")) candidates += stem("s") // books, not glass
+        if (word.endsWith("ly")) candidates += stem("ly") // quickly
+        if (word.endsWith("ily")) candidates += stem("ily") + "y" // happily
+
+        return candidates.filter { it.length >= 2 && it != word }.distinct()
+    }
 }
 
 /** Words are the matches of [word]; everything between them is a gap. Shared by the profiles. */

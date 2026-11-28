@@ -7,12 +7,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
 import br.guaranalabs.leitura_android.core.navigation.Route
+import br.guaranalabs.leitura_android.dictionary.domain.DictionaryRepository
 import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderSettings
 import br.guaranalabs.leitura_android.reader.domain.repository.ReaderSettingsRepository
 import br.guaranalabs.leitura_android.vocabulary.domain.language.languageProfileFor
 import br.guaranalabs.leitura_android.vocabulary.domain.model.SavedWord
 import br.guaranalabs.leitura_android.vocabulary.domain.repository.WordRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,9 +31,13 @@ class ReaderViewModel(
     private val bookRepository: BookRepository,
     private val settingsRepository: ReaderSettingsRepository,
     private val wordRepository: WordRepository,
+    private val dictionaryRepository: DictionaryRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Route.Reader>()
+
+    /** The open word's dictionary search; tapping another word cancels it. */
+    private var lookupJob: Job? = null
 
     private val _state = MutableStateFlow(ReaderState())
     val state = _state.asStateFlow()
@@ -131,7 +137,13 @@ class ReaderViewModel(
 
             is ReaderAction.OnWordClicked -> {
                 val profile = _state.value.wordProfile ?: return
-                _state.update { it.copy(selectedWord = SelectedWord(text = action.text, key = profile.normalize(action.text))) }
+                val key = profile.normalize(action.text)
+                _state.update { it.copy(selectedWord = SelectedWord(text = action.text, key = key), dictionaryLookup = null) }
+                lookupJob?.cancel()
+                lookupJob = viewModelScope.launch {
+                    val lookup = dictionaryRepository.lookUp(profile.language, key)
+                    _state.update { it.copy(dictionaryLookup = lookup) }
+                }
             }
             is ReaderAction.OnWordStatusSelected -> {
                 val current = _state.value

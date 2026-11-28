@@ -30,23 +30,25 @@ data values (e.g. word statuses stored as `new/familiar/learned/ignored`) are in
   `ReaderTheme.wordColors`) and tappable (also in gaps, nearest word within 12 dp). The word sheet
   sets the status (saved at once) and an optional meaning. Words are stored per language
   (`words` table, like the web's `user_words`): never-marked words are implicitly Nova.
+- **Dictionary** (`dictionary/`): the user imports WikDict's `en-pt.sqlite3` in Ajustes →
+  Dicionários (copied to private storage, indexed, plus a `word_forms` table built from AGID,
+  `assets/agid/infl.txt`). The word sheet shows the entries (base forms first, "forma base de…",
+  part of speech in Portuguese); tapping a translation fills the meaning field. Single words only
+  (MVP): no phrases, names or context.
 - **Main navigation**: bottom bar with Biblioteca, Palavras (saved words: filters by status,
-  search, edit with the same sheet) and Ajustes (empty placeholder for future settings).
-- **Docs**: `docs/epub-extraction.md` (how EPUBs become pages) and `docs/word-rendering.md`
-  (how words are found, coloured and tapped). Written "3Blue1Brown style": start from the
+  search, edit with the same sheet) and Ajustes (dictionary).
+- **Docs**: `docs/epub-extraction.md` (how EPUBs become pages), `docs/word-rendering.md`
+  (how words are found, coloured and tapped) and `docs/dictionary.md` (how a tapped word finds its
+  translations, and the limits). Written "3Blue1Brown style": start from the
   question, build the idea step by step, one dark-themed SVG diagram per step (`docs/images/`).
   Keep them in sync when that code changes.
 
 ## Next / planned
 
-- **Dictionary** (next): downloadable packs from Ajustes → "Dicionários" (offline after download),
-  built once from **WikDict en→pt** (Wiktionary data, CC BY-SA: needs visible credit) plus English
-  word forms (AGID, e.g. ran→run), as a small SQLite (`entries` key→senses, `word_forms`
-  form→bases), reusing the web's import rules (`scripts/import-wikdict.ts`, `import-word-forms.ts`,
-  `src/lib/dictionary/*` on the web `dictionary` branch). Shown in the word sheet above the meaning,
-  with "tap a translation to use it as the meaning". **Do not use dict.cc** (no redistribution).
-  Open question: public hosting for the packs (repo is private; e.g. Cloudflare R2).
-  Optional fallback: a "Traduzir" button using Android's process-text intent.
+- **Dictionary, later**: downloading the file from the app instead of importing it (needs public
+  hosting, e.g. Cloudflare R2), phrases ("give up"), contractions, other languages (German form list
+  like the web's LanguageTool data). Optional: a "Traduzir" button using Android's process-text
+  intent. **Do not use dict.cc** (no redistribution). WikDict is CC BY-SA: keep the visible credit.
 - Later: backup/restore (export file), "Open with Leitura" (EPUB intent), German language profile,
   PDF import (needs research: `PdfRenderer` has no text extraction on minSdk 30), TalkBack access to
   single words, OFL licence files for the fonts.
@@ -91,7 +93,9 @@ br.guaranalabs.leitura_android/
 ├── vocabulary/              domain/language: LanguageProfile per language (EnglishProfile only;
 │                            languageProfileFor() returns null for others); WordRepository;
 │                            presentation/words (Palavras screen), components/WordSheet (shared)
-├── settings/                Ajustes screen (empty; gets State/Action/ViewModel with its first option)
+├── dictionary/              WikDictRepository (import, word_forms, lookups), domain: lookUpWord
+│                            (the algorithm, unit-tested), presentation/components/DictionarySection
+├── settings/                Ajustes screen (dictionary import/remove)
 └── ui/theme/
 ```
 
@@ -130,8 +134,7 @@ Rules:
 - Branches off `main`: `feature/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`; merged through
   PRs that **the user opens on GitHub**. I prepare the PR title (a conventional-commit line) and a
   short description: one intro sentence, bold-labelled bullets of the main things, and a
-  "Not in this PR:" line. Branches already merged up to PR #4; `feature/vocabulary` holds the words
-  feature (PR pending).
+  "Not in this PR:" line. Branches already merged up to PR #5 (words feature).
 - Conventional commits, lowercase, imperative, describing the user-visible result
   (`feat: …`, `fix: …`, `refactor: …`, `style: …`, `docs: …`, `chore: …`).
 - **One commit per feature, never grouped**: the history must show what each commit brought. When

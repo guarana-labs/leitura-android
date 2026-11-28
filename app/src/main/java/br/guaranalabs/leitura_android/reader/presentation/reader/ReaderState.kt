@@ -2,6 +2,7 @@ package br.guaranalabs.leitura_android.reader.presentation.reader
 
 import br.guaranalabs.leitura_android.core.domain.model.BookPage
 import br.guaranalabs.leitura_android.core.domain.model.PageSummary
+import br.guaranalabs.leitura_android.dictionary.domain.DictionaryLookup
 import br.guaranalabs.leitura_android.reader.domain.model.DEFAULT_FONT_SIZE_INDEX
 import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
@@ -39,6 +40,8 @@ data class ReaderState(
     val words: Map<String, SavedWord> = emptyMap(),
     /** The word whose sheet is open. */
     val selectedWord: SelectedWord? = null,
+    /** What the dictionary has for [selectedWord]; null while looking it up. */
+    val dictionaryLookup: DictionaryLookup? = null,
 ) {
     val totalPages: Int
         get() = pages.size
