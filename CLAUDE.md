@@ -1,30 +1,70 @@
 # Leitura (Android)
 
-Android version of Leitura, the book-reading app whose web version lives in
-`C:\Users\gabri\Documents\Dev\leitura` (React + Supabase). Same product, but this app is
-**fully offline**: no accounts, no backend, no Supabase. The user imports EPUB files (PDF later),
-the app extracts the text on the device and stores everything locally.
+Android version of Leitura, a reading app for **language learners**: you import books, read them,
+and tap words to track how well you know them. The web version lives in
+`C:\Users\gabri\Documents\Dev\leitura` (React + Supabase; the vocabulary/dictionary work is on its
+`dictionary` branch). Same product, but this app is **fully offline**: no accounts, no backend, no
+Supabase. The user imports EPUB files (PDF later), the app extracts everything on the device and
+stores it locally.
 
-When a feature already exists on the web, read how it works there first, then make it feel like
-an Android app rather than copying the site: Material 3 components, bottom sheets instead of
-dropdowns and dialogs where it fits, swipe gestures, FABs, collapsing top bars, edge-to-edge,
-immersive reading, haptics, predictive back.
+When a feature already exists on the web, read how it works there first (`git show <branch>:<path>`
+in the web repo, no checkout needed), keep the same data model and rules, then make it feel like an
+Android app: Material 3, bottom sheets, swipe gestures, FABs, edge-to-edge, immersive reading.
 
-The interface is in Brazilian Portuguese. Code, comments and commits are in English.
+The interface is in **Brazilian Portuguese** (pt-BR strings). Code, comments, commits, docs and
+data values (e.g. word statuses stored as `new/familiar/learned/ignored`) are in **English**.
+
+## What exists (as of 2026-11)
+
+- **Library** (`library/`): grid/list (remembered), search by title/author, "Continuar lendo",
+  long-press actions, book page (blurred cover header, stats row, Sobre/Índice tabs), edit book.
+- **Import** (`import_book/`): real EPUB reading (text, metadata, description, cover, images,
+  DRM / fixed-layout / no-text detection), review screen with words-per-page (50–2000) and a page
+  preview. Pagination: each chapter starts a page, paragraphs over 1.5 pages are cut between
+  sentences, images weigh 0 words and move with the paragraph after them.
+- **Reader** (`reader/`): swipe to turn pages (no edge-tap turning), tap blank space for the bars,
+  immersive mode, keep screen on. Settings sheet (saved with DataStore): theme
+  (Automático/Papel/Sépia/Noite), text size, line spacing, margins, font.
+- **Vocabulary** (`vocabulary/`): in **English books only**, every word is coloured by status
+  (Nova blue, Familiar amber, Aprendida/Ignorada plain; colours per theme in
+  `ReaderTheme.wordColors`) and tappable (also in gaps, nearest word within 12 dp). The word sheet
+  sets the status (saved at once) and an optional meaning. Words are stored per language
+  (`words` table, like the web's `user_words`): never-marked words are implicitly Nova.
+- **Main navigation**: bottom bar with Biblioteca, Palavras (saved words: filters by status,
+  search, edit with the same sheet) and Ajustes (empty placeholder for future settings).
+- **Docs**: `docs/epub-extraction.md` (how EPUBs become pages) and `docs/word-rendering.md`
+  (how words are found, coloured and tapped). Written "3Blue1Brown style": start from the
+  question, build the idea step by step, one dark-themed SVG diagram per step (`docs/images/`).
+  Keep them in sync when that code changes.
+
+## Next / planned
+
+- **Dictionary** (next): downloadable packs from Ajustes → "Dicionários" (offline after download),
+  built once from **WikDict en→pt** (Wiktionary data, CC BY-SA: needs visible credit) plus English
+  word forms (AGID, e.g. ran→run), as a small SQLite (`entries` key→senses, `word_forms`
+  form→bases), reusing the web's import rules (`scripts/import-wikdict.ts`, `import-word-forms.ts`,
+  `src/lib/dictionary/*` on the web `dictionary` branch). Shown in the word sheet above the meaning,
+  with "tap a translation to use it as the meaning". **Do not use dict.cc** (no redistribution).
+  Open question: public hosting for the packs (repo is private; e.g. Cloudflare R2).
+  Optional fallback: a "Traduzir" button using Android's process-text intent.
+- Later: backup/restore (export file), "Open with Leitura" (EPUB intent), German language profile,
+  PDF import (needs research: `PdfRenderer` has no text extraction on minSdk 30), TalkBack access to
+  single words, OFL licence files for the fonts.
 
 ## Stack
 
-Kotlin, Jetpack Compose (Material 3), type-safe Navigation Compose, Koin for DI,
-kotlinx.serialization, Room (with KSP) for the library, Jsoup for reading EPUBs. Versions live in
-`gradle/libs.versions.toml`, grouped into bundles (`libs.bundles.compose`, `libs.bundles.koin`,
-`libs.bundles.room`). Add new libraries there, never inline in `app/build.gradle.kts`. Add a library
-only when a feature needs it.
+Kotlin 2.2 (AGP 9.5 built-in Kotlin, no `kotlin-android` plugin), Jetpack Compose (Material 3),
+type-safe Navigation Compose, Koin, kotlinx.serialization, Room 2.8 (KSP), DataStore Preferences,
+Jsoup. minSdk 30, target/compile 37. Versions live in `gradle/libs.versions.toml`, grouped into
+bundles (`compose`, `koin`, `room`). Add new libraries there, never inline in
+`app/build.gradle.kts`, and only when a feature needs it.
 
-AGP 9 has Kotlin built in, so there is no `kotlin-android` plugin. The project compiles with Kotlin
-2.2: check that a new library doesn't pull a newer `kotlin-stdlib` (Coil 3.6 needs 2.4, for example).
-
-Room schemas are exported to `app/schemas` and committed. Changing an entity means bumping the
-database version and adding a migration.
+- Check that a new library doesn't pull a newer `kotlin-stdlib` than 2.3 (Coil 3.6 needs 2.4, so
+  images are decoded with `BitmapFactory` instead: `core/presentation/components/LocalImage.kt`).
+- Room schemas are exported to `app/schemas` and committed. Changing an entity means bumping the
+  version and adding a migration (auto-migrations so far: v1 books/pages → v2 page_images → v3 words).
+- Settings: one DataStore file (`createSettingsDataStore`, single instance in Koin), read through
+  per-feature repositories (`ReaderSettingsRepository`, `LibrarySettingsRepository`).
 
 ## Architecture
 
@@ -35,73 +75,100 @@ br.guaranalabs.leitura_android/
 ├── LeituraApp.kt            Application, starts Koin with every feature module
 ├── MainActivity.kt          Only sets the theme and NavigationRoot
 ├── core/                    Shared by all features
-│   ├── data/local/          Room database (books, pages, page_images), DAO, BookFileStorage (cover and image files)
+│   ├── data/local/          Room database (books, pages, page_images, words), DAOs,
+│   │                        BookFileStorage (cover/image files), SettingsDataStore
 │   ├── data/repository/     RoomBookRepository
 │   ├── data/mock/           MockBooks: sample library for previews only (the app starts empty)
-│   ├── di/                  coreModule (database, repositories)
-│   ├── domain/              Book, BookPage, BookLanguage, BookRepository, Result, Error
-│   ├── navigation/          Route (sealed, @Serializable) and NavigationRoot (NavHost)
-│   └── presentation/        components/ (BookCover, BookProgress...) and util/ (ObserveAsEvents, format)
-├── <feature>/               library (library, book_detail, edit_book), import_book, reader
-│                            (import_book/data/epub: the EPUB parser, plain Kotlin + Jsoup, unit-tested;
-│                             explained step by step in docs/epub-extraction.md — keep it in sync;
-│                             how the reader colours and taps words: docs/word-rendering.md)
-│   ├── data/                Repository implementations, DTOs, Room entities/DAOs, mappers
-│   ├── domain/              Models and repository interfaces (no Android/framework code)
-│   ├── di/                  <feature>Module (Koin)
-│   └── presentation/<screen>/
-│       ├── <Screen>State.kt     data class with defaults; derived values as getters
-│       ├── <Screen>Action.kt    sealed interface, user intents: OnXClicked, OnXChanged
-│       ├── <Screen>Event.kt     sealed interface, one-off effects: Navigate2X, ShowError
-│       ├── <Screen>ViewModel.kt
-│       ├── <Screen>Screen.kt    <Screen>ScreenRoot + stateless <Screen>Screen + preview
-│       └── components/          Composables used only by this screen
+│   ├── di/                  coreModule (database, DataStore, repositories)
+│   ├── domain/              Book, BookPage (+ PageImage, blocks()), BookLanguage, NewBook, Result, Error
+│   ├── navigation/          Route (sealed, @Serializable) and NavigationRoot (NavHost);
+│   │                        main sections switch with navigateToSection(MainTab)
+│   └── presentation/        components/ (BookCover, BookImage, SearchField, MainNavigationBar…), util/
+├── library/                 library, book_detail, edit_book (+ LibrarySettingsRepository)
+├── import_book/             data/epub: EpubParser (plain Kotlin + Jsoup, unit-tested),
+│                            EpubBookReader, Cover/ImageProcessor; domain: paginate, SourceBlock
+├── reader/                  reader screen, ReaderSettingsRepository, WordParagraph (word colours/taps)
+├── vocabulary/              domain/language: LanguageProfile per language (EnglishProfile only;
+│                            languageProfileFor() returns null for others); WordRepository;
+│                            presentation/words (Palavras screen), components/WordSheet (shared)
+├── settings/                Ajustes screen (empty; gets State/Action/ViewModel with its first option)
 └── ui/theme/
 ```
+
+Each feature has `data/`, `domain/` (no Android code), `di/` and `presentation/<screen>/` with
+`<Screen>State/Action/Event/ViewModel/Screen.kt` and `components/`.
 
 Rules:
 
 - **ViewModel**: `private val _state = MutableStateFlow(XState())` / `val state = _state.asStateFlow()`.
-  Update with `_state.update { it.copy(...) }`. Events go through
-  `Channel<XEvent>()` exposed as `events = _events.receiveAsFlow()`. A single
-  `fun onAction(action: XAction)` with an exhaustive `when`.
+  Update with `_state.update { it.copy(...) }`. Events go through `Channel<XEvent>()` exposed as
+  `events = _events.receiveAsFlow()`. A single `fun onAction(action: XAction)` with an exhaustive `when`.
+  Persisted values (settings, words): the action saves to the repository and the screen updates from
+  the repository's Flow (single source of truth).
 - **Screen**: `XScreenRoot` gets the ViewModel with `koinViewModel()`, collects state with
-  `collectAsStateWithLifecycle()`, handles events with `ObserveAsEvents` and receives navigation
-  as lambdas. `XScreen(state, onAction, modifier)` is stateless and has a `@PreviewLightDark` preview.
-  `NavigationRoot` only wires routes to `ScreenRoot`s; it never creates ViewModels itself.
-- **Repositories**: interface in `domain`, `XRepositoryImpl` in `data`, bound in Koin with
-  `singleOf(::XRepositoryImpl).bind<XRepository>()`. Fallible calls return
-  `Result<T, SomeError>` and are consumed with `.onSuccess { }` / `.onError { }`.
-  Streams from the database are `Flow`.
-- **Mappers** are extension functions: `XEntity.toX()`, `X.toXEntity()`.
-- **Strings** go in `res/values/strings.xml`, never hardcoded in composables. Counts use `<plurals>`.
-- **Previews**: every screen and component has `@PreviewLightDark` previews fed by `MockBooks`, so the
-  whole UI can be checked in Android Studio without running the app.
-- **Icons** are Material vector drawables in `res/drawable` (no icons library).
-- **Fonts** are bundled variable fonts in `res/font` (offline app), declared in `ui/theme/Fonts.kt`.
-  Two roles, never mixed: the interface is set in **Geist** (through `Typography`, so use
-  `MaterialTheme.typography`, not a `fontFamily`); the reader's text uses the user's reading font
-  (`ReaderFont`: Geist, Literata or Atkinson Hyperlegible Next).
-- **Logging**: `Log.d(TAG, "functionOrAction | message")` with `private const val TAG = "ClassName"`.
+  `collectAsStateWithLifecycle()`, handles events with `ObserveAsEvents` and receives navigation as
+  lambdas. `XScreen(state, onAction, modifier)` is stateless and has `@PreviewLightDark` previews.
+  Main-section screens take a `bottomBar` slot (filled with `MainNavigationBar` by the Root).
+  `NavigationRoot` only wires routes to `ScreenRoot`s.
+- **Repositories**: interface in `domain`, implementation in `data`, bound with
+  `singleOf(::Impl).bind<Repo>()`. Fallible calls return `Result<T, SomeError>`. Streams are `Flow`.
+- **Language-specific logic** (tokenizing, word keys, later dictionary queries) goes in the
+  language's `LanguageProfile`, never in the reader or the database code.
+- **Strings** in `res/values/strings.xml` (pt-BR), counts with `<plurals>`.
+- **Icons**: Material Symbols **Rounded, weight 300** vector drawables in `res/drawable`
+  (from github.com/google/material-design-icons `symbols/android/<name>/materialsymbolsrounded/
+  <name>_wght300_24px.xml`, with the `?attr/colorControlNormal` tint removed and fill `#FF000000`).
+  Downloading new ones needs the user's OK first.
+- **Fonts**: interface in **Geist** (via `MaterialTheme.typography`); reader text in the user's
+  `ReaderFont` (Geist, Literata, Atkinson Hyperlegible Next). Never mix the two roles.
+- **Logging**: `Log.d(TAG, "functionOrAction | message")`, `private const val TAG = "ClassName"`.
 - Composable parameters: required first, then `modifier: Modifier = Modifier`, then optional ones.
-  Trailing commas in multi-line parameter lists.
-- Mark known shortcuts with `// TODO:` or `// FIX:` and a short reason.
+  Trailing commas. Mark shortcuts with `// TODO:` or `// FIX:` and a reason.
 
-## Git
+## Git and PRs
 
-- Branches off `main`: `feature/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`.
-  Merged into `main` through pull requests.
-- Conventional commits, lowercase, imperative, describing the user-visible result:
-  `feat: show the books in the library`, `fix: keep the reading position after rotation`,
-  `chore: update agp`, `refactor: ...`, `docs: ...`. Scope only when it helps: `feat(db): ...`.
-- Small commits, one change each. Add a body when the why is not obvious.
+- Branches off `main`: `feature/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`; merged through
+  PRs that **the user opens on GitHub**. I prepare the PR title (a conventional-commit line) and a
+  short description: one intro sentence, bold-labelled bullets of the main things, and a
+  "Not in this PR:" line. Branches already merged up to PR #4; `feature/vocabulary` holds the words
+  feature (PR pending).
+- Conventional commits, lowercase, imperative, describing the user-visible result
+  (`feat: …`, `fix: …`, `refactor: …`, `style: …`, `docs: …`, `chore: …`).
+- **One commit per feature, never grouped**: the history must show what each commit brought. When
+  splitting finished work, each commit must compile on its own (back up, rebuild step by step,
+  verify the end result equals the backup).
+- **Commit only when the user asks.** When correcting a just-made, unpushed commit, prefer amending
+  over a fix-up commit. Never push or force-push unless asked (this terminal has no GitHub login:
+  the user pushes from GitHub Desktop, or `gh` once installed and logged in).
+- `git` isn't on PATH: prepend
+  `C:\Users\gabri\AppData\Local\GitHubDesktop\app-3.7.0\resources\app\git\cmd`.
 
-## Build
+## Build and test
 
 ```
 .\gradlew.bat assembleDebug
 .\gradlew.bat testDebugUnitTest
+.\gradlew.bat installDebug
 ```
 
-Use Android Studio's JDK (`C:\Program Files\Android\Android Studio\jbr`) as `JAVA_HOME` when
-running Gradle from a terminal.
+Use Android Studio's JDK as `JAVA_HOME` (`C:\Program Files\Android\Android Studio\jbr`).
+
+Testing on the user's phone (Xiaomi, adb serial `dihqp77x6lnnhytk`, adb at
+`%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`; an emulator may also be listed, so pass `-s`):
+
+- Screenshots: `adb shell screencap -p /sdcard/x.png` then `adb pull` (never redirect binary output).
+- Taps work (the user enabled "USB debugging (Security settings)"); find elements with
+  `uiautomator dump` (Compose text and content descriptions show up), then `input tap x y`.
+- **Never change the phone's settings** (rotation, security…) and never unlock it (ask the user).
+  Don't interact with notifications or other apps; avoid looking at personal content.
+- The phone holds the user's real books, words and settings: note their state before a test and put
+  everything back afterwards (theme, words marked during tests, imports not saved).
+- Render SVG diagrams for checking with headless Edge
+  (`msedge --headless=new --screenshot=out.png --window-size=W,H file:///…svg`).
+
+## Working with the user
+
+- Explain choices briefly and recommend one option; ask before big or ambiguous design decisions.
+- Downloading any file (icons, data) needs explicit OK, stating name, source and size.
+- The user tests on the phone and often reports with screenshots; visual polish matters
+  (readability, consistent rounded corners, light icons, Material patterns).
