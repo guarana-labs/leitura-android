@@ -12,7 +12,13 @@ import br.guaranalabs.leitura_android.core.domain.util.Result
 import br.guaranalabs.leitura_android.dictionary.domain.DictionaryError
 import br.guaranalabs.leitura_android.dictionary.domain.DictionaryLookup
 import br.guaranalabs.leitura_android.dictionary.domain.DictionaryRepository
+import br.guaranalabs.leitura_android.dictionary.domain.DictionarySource
 import br.guaranalabs.leitura_android.dictionary.domain.InstalledDictionary
+import br.guaranalabs.leitura_android.dictionary.domain.PartOfSpeech
+import br.guaranalabs.leitura_android.dictionary.domain.lookUpWord
+import br.guaranalabs.leitura_android.vocabulary.domain.language.EnglishProfile
+import br.guaranalabs.leitura_android.vocabulary.domain.language.LanguageProfile
+import br.guaranalabs.leitura_android.vocabulary.domain.language.WordForm
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +37,8 @@ private const val TAG = "WikDictRepository"
 /**
  * A WikDict SQLite file (download.wikdict.com, e.g. `en-pt.sqlite3`), copied into the app's private
  * storage. WikDict files come without indexes, so one is added on import: without it every lookup
- * would read all ~95,000 rows. Our own bookkeeping goes in a `leitura_meta` table inside the copy.
+ * would read all ~95,000 rows. Our own tables go inside the copy too: `word_forms` (inflected
+ * form → base word, see [lookUpWord]) and `leitura_meta` (bookkeeping).
  */
 class WikDictRepository(
     private val context: Context,
@@ -41,6 +48,9 @@ class WikDictRepository(
     private val file = File(directory, "en.sqlite3")
     private val mutex = Mutex()
     private var lookupDb: SQLiteDatabase? = null
+
+    /** The dictionary's words are English (checked on import), so English rules find their base forms. */
+    private val profile: LanguageProfile = EnglishProfile
 
     /** null until read from disk the first time; then whether a dictionary is installed. */
     private val state = MutableStateFlow<Loaded?>(null)
@@ -91,11 +101,33 @@ class WikDictRepository(
         if (language != BookLanguage.EN) return@withContext DictionaryLookup.Unsupported
         mutex.withLock {
             val db = lookupDatabase() ?: return@withLock DictionaryLookup.NotInstalled
-            try {
-                DictionaryLookup.Found(entriesOf(word, rowsFor(db, word)))
-            } catch (e: SQLiteException) {
-                Log.d(TAG, "lookUp | Query failed for \"$word\": ${e.message}")
-                DictionaryLookup.Found(emptyList())
+            val source = object : DictionarySource {
+                override fun entries(word: String) = try {
+                    entriesOf(word, rowsFor(db, word))
+                } catch (e: SQLiteException) {
+                    Log.d(TAG, "lookUp | Entries query failed for \"$word\": ${e.message}")
+                    emptyList()
+                }
+
+                override fun basesOf(form: String) = try {
+                    wordFormsFor(db, form)
+                } catch (e: SQLiteException) {
+                    Log.d(TAG, "lookUp | Forms query failed for \"$form\": ${e.message}")
+                    emptyList()
+                }
+            }
+            DictionaryLookup.Found(lookUpWord(word, source))
+        }
+    }
+
+    private fun wordFormsFor(db: SQLiteDatabase, form: String): List<WordForm> = db.rawQuery(
+        "SELECT base, part_of_speech FROM word_forms WHERE form = ?",
+        arrayOf(form),
+    ).use { cursor ->
+        buildList {
+            while (cursor.moveToNext()) {
+                val partOfSpeech = PartOfSpeech.entries.find { it.name == cursor.getString(1) } ?: continue
+                add(WordForm(form = form, base = cursor.getString(0), partOfSpeech = partOfSpeech))
             }
         }
     }
@@ -177,8 +209,44 @@ class WikDictRepository(
                 .use { if (it.moveToFirst()) it.getInt(0) else 0 }
             db.execSQL("CREATE TABLE IF NOT EXISTS leitura_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             db.execSQL("INSERT OR REPLACE INTO leitura_meta (key, value) VALUES ('word_count', ?)", arrayOf(wordCount.toString()))
+            buildWordForms(db)
             null
         }
+    }
+
+    /**
+     * Fills `word_forms` (form → base word) from the language's form list, so "children" finds
+     * child. Only pairs whose base word is in this dictionary are kept: the others could never
+     * show anything. Takes a few seconds (AGID has 112,000 lines).
+     */
+    private fun buildWordForms(db: SQLiteDatabase) {
+        val asset = profile.wordFormsAsset ?: return
+        db.execSQL("DROP TABLE IF EXISTS word_forms")
+        db.execSQL(
+            "CREATE TABLE word_forms (form TEXT NOT NULL, base TEXT NOT NULL, part_of_speech TEXT NOT NULL, " +
+                "PRIMARY KEY (form, base, part_of_speech)) WITHOUT ROWID",
+        )
+        db.beginTransaction()
+        try {
+            val insert = db.compileStatement("INSERT OR IGNORE INTO word_forms (form, base, part_of_speech) VALUES (?, ?, ?)")
+            context.assets.open(asset).bufferedReader().useLines { lines ->
+                lines.flatMap { profile.parseWordForms(it) }.forEach { form ->
+                    insert.bindString(1, form.form)
+                    insert.bindString(2, form.base)
+                    insert.bindString(3, form.partOfSpeech.name)
+                    insert.executeInsert()
+                }
+            }
+            db.execSQL(
+                "DELETE FROM word_forms WHERE NOT EXISTS " +
+                    "(SELECT 1 FROM translation WHERE written_rep = word_forms.base COLLATE NOCASE)",
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        val count = db.rawQuery("SELECT count(*) FROM word_forms", null).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+        Log.d(TAG, "buildWordForms | $count forms")
     }
 
     private fun readInstalled(): InstalledDictionary? {

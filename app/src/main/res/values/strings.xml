@@ -144,7 +144,7 @@
         <item quantity="many">%s palavras</item>
         <item quantity="other">%s palavras</item>
     </plurals>
-    <string name="dictionary_credit">Traduções do Wiktionary, via WikDict (CC BY-SA 4.0).</string>
+    <string name="dictionary_credit">Traduções do Wiktionary, via WikDict (CC BY-SA 4.0). Formas das palavras (went → go): AGID, © Kevin Atkinson.</string>
     <string name="dictionary_installed">Dicionário instalado</string>
     <string name="dictionary_error_not_dictionary">Esse arquivo não é um dicionário do WikDict.</string>
     <string name="dictionary_error_not_english">Esse dicionário não é de inglês. Use o en-pt.sqlite3.</string>

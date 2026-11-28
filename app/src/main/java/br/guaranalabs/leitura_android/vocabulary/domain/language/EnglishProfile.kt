@@ -24,6 +24,11 @@ object EnglishProfile : LanguageProfile {
             .replace('’', '\'')
             .lowercase(Locale.ENGLISH)
     }
+
+    /** AGID: every English base word with its inflected forms (see [Agid]). */
+    override val wordFormsAsset = "agid/infl.txt"
+
+    override fun parseWordForms(line: String): List<WordForm> = Agid.parseLine(line)
 }
 
 /** Words are the matches of [word]; everything between them is a gap. Shared by the profiles. */
