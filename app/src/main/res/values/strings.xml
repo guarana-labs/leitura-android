@@ -131,8 +131,27 @@
 
     <!-- Settings screen -->
     <string name="settings_title">Ajustes</string>
-    <string name="settings_empty_title">Nada para ajustar ainda</string>
-    <string name="settings_empty_description">As opções do app vão aparecer aqui.</string>
+    <string name="settings_dictionaries">Dicionários</string>
+
+    <!-- Dictionary -->
+    <string name="dictionary_en_pt">Inglês → Português</string>
+    <string name="dictionary_not_installed">Nenhum dicionário instalado</string>
+    <string name="dictionary_how_to">Baixe o arquivo en-pt.sqlite3 do WikDict (download.wikdict.com) e importe aqui. Depois de instalado, ele funciona sem internet.</string>
+    <string name="dictionary_import">Importar arquivo</string>
+    <string name="dictionary_installing">Instalando… isso leva alguns segundos</string>
+    <plurals name="dictionary_word_count">
+        <item quantity="one">%s palavra</item>
+        <item quantity="many">%s palavras</item>
+        <item quantity="other">%s palavras</item>
+    </plurals>
+    <string name="dictionary_credit">Traduções do Wiktionary, via WikDict (CC BY-SA 4.0).</string>
+    <string name="dictionary_installed">Dicionário instalado</string>
+    <string name="dictionary_error_not_dictionary">Esse arquivo não é um dicionário do WikDict.</string>
+    <string name="dictionary_error_not_english">Esse dicionário não é de inglês. Use o en-pt.sqlite3.</string>
+    <string name="dictionary_error_copy">Não foi possível copiar o arquivo. Tente de novo.</string>
+    <string name="dictionary_remove">Remover</string>
+    <string name="dictionary_remove_title">Remover o dicionário?</string>
+    <string name="dictionary_remove_message">As palavras deixam de mostrar traduções até você importar o arquivo de novo. Seus significados salvos continuam.</string>
 
     <!-- Words screen -->
     <string name="words_title">Palavras</string>
