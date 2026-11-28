@@ -106,8 +106,8 @@
     <string name="reader_decrease_font">Diminuir texto</string>
     <string name="reader_increase_font">Aumentar texto</string>
     <string name="reader_font">Fonte</string>
-    <string name="reader_font_sans_hint">Sem serifa, limpa e moderna</string>
     <string name="reader_font_serif_hint">Com serifa, feita para livros digitais</string>
+    <string name="reader_font_classic_hint">Clássica de livro impresso, leitura fluida</string>
     <string name="reader_font_legible_hint">Máxima legibilidade, letras bem distintas</string>
     <string name="reader_theme">Tema de leitura</string>
     <string name="reader_theme_paper">Papel</string>
