@@ -57,6 +57,11 @@ val ReaderTheme.palette: ReaderPalette
 data class WordHighlightColors(
     val new: Color,
     val familiar: Color,
+    /**
+     * Highlighted passages: green, so they never read as a word's blue or amber. The passage being
+     * selected uses it stronger.
+     */
+    val passage: Color,
 )
 
 /**
@@ -71,15 +76,20 @@ val ReaderTheme.wordColors: WordHighlightColors
         ReaderTheme.PAPER -> WordHighlightColors(
             new = Color(0xFF0EA5E9).copy(alpha = 0.11f),
             familiar = Color(0xFFF59E0B).copy(alpha = 0.28f),
+            passage = Color(0xFF22C55E).copy(alpha = 0.18f),
         )
         ReaderTheme.SEPIA -> WordHighlightColors(
             // Over beige, a sky blue cancels out into grey; a violet-leaning blue stays blue.
             new = Color(0xFF2563EB).copy(alpha = 0.20f),
             familiar = Color(0xFFE08A1E).copy(alpha = 0.30f),
+            passage = Color(0xFF16A34A).copy(alpha = 0.22f),
         )
         ReaderTheme.NIGHT -> WordHighlightColors(
             new = Color(0xFF38BDF8).copy(alpha = 0.13f),
             familiar = Color(0xFFFCD34D).copy(alpha = 0.22f),
+            // Stronger than the other themes: at low strength, green and the blue of new words
+            // both fade into the same dark teal on the night background.
+            passage = Color(0xFF4ADE80).copy(alpha = 0.30f),
         )
     }
 

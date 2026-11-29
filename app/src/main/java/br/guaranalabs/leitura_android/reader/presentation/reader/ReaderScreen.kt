@@ -30,6 +30,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.guaranalabs.leitura_android.core.data.mock.MockBooks
 import br.guaranalabs.leitura_android.core.presentation.util.ObserveAsEvents
+import br.guaranalabs.leitura_android.highlights.presentation.components.HighlightPreviewSheet
+import br.guaranalabs.leitura_android.highlights.presentation.components.HighlightSheet
+import br.guaranalabs.leitura_android.highlights.presentation.components.SelectionMenu
+import android.content.ClipData
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import kotlinx.coroutines.launch
+import br.guaranalabs.leitura_android.reader.presentation.util.fontFamily
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderThemeMode
@@ -148,6 +157,29 @@ fun ReaderScreen(
                 onDismiss = { onAction(ReaderAction.OnDismissWord) },
             )
         }
+
+        state.openHighlight?.let { highlight ->
+            HighlightSheet(
+                text = highlight.text,
+                author = state.bookAuthor,
+                bookTitle = state.bookTitle,
+                fontFamily = state.font.fontFamily,
+                onDelete = { onAction(ReaderAction.OnDeleteHighlight) },
+                onDismiss = { onAction(ReaderAction.OnDismissHighlight) },
+            )
+        }
+
+        val selection = state.selection
+        if (state.showHighlightPreview && selection != null) {
+            HighlightPreviewSheet(
+                text = selection.text,
+                author = state.bookAuthor,
+                bookTitle = state.bookTitle,
+                fontFamily = state.font.fontFamily,
+                onSave = { onAction(ReaderAction.OnSaveSelection) },
+                onDismiss = { onAction(ReaderAction.OnDismissHighlightPreview) },
+            )
+        }
     }
 }
 
@@ -182,8 +214,9 @@ private fun ReaderPager(
         key = { index -> state.pages[index].pageNumber },
         modifier = Modifier.fillMaxSize(),
     ) { index ->
+        val page = state.pages[index]
         ReaderPageContent(
-            page = state.pages[index],
+            page = page,
             isLastPage = index == state.pages.lastIndex,
             fontSize = state.fontSize,
             font = state.font,
@@ -197,6 +230,26 @@ private fun ReaderPager(
             selectedWordKey = state.selectedWord?.key,
             wordColors = wordColors,
             onWordClick = { onAction(ReaderAction.OnWordClicked(it)) },
+            highlights = state.highlightsByPage[page.pageNumber].orEmpty(),
+            selection = state.selection?.location?.takeIf { it.pageNumber == page.pageNumber },
+            // The quote card is open over the selection: no menu meanwhile.
+            isSelectionMenuVisible = !state.showHighlightPreview,
+            selectionMenu = {
+                val clipboard = LocalClipboard.current
+                val scope = rememberCoroutineScope()
+                SelectionMenu(
+                    onCopy = {
+                        val text = state.selection?.text.orEmpty()
+                        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(text, text))) }
+                        onAction(ReaderAction.OnClearSelection)
+                    },
+                    onHighlight = { onAction(ReaderAction.OnHighlightSelectionClicked) },
+                )
+            },
+            onSelectionChange = { paragraphIndex, range ->
+                onAction(ReaderAction.OnSelectionChanged(page.pageNumber, paragraphIndex, range))
+            },
+            onHighlightPressed = { onAction(ReaderAction.OnHighlightPressed(it)) },
         )
     }
 }

@@ -32,6 +32,8 @@ import br.guaranalabs.leitura_android.core.domain.model.BookPage
 import br.guaranalabs.leitura_android.core.domain.model.PageBlock
 import br.guaranalabs.leitura_android.core.domain.model.blocks
 import br.guaranalabs.leitura_android.core.presentation.components.BookImage
+import br.guaranalabs.leitura_android.highlights.domain.model.Highlight
+import br.guaranalabs.leitura_android.highlights.domain.model.PassageLocation
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderLineSpacing
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderMargin
@@ -50,6 +52,7 @@ import br.guaranalabs.leitura_android.ui.theme.Typography
 /**
  * The text of one page, set for comfortable reading. Long pages scroll vertically.
  * With a [wordProfile] (English for now) every word can be tapped; a tap anywhere else calls [onTap].
+ * In any book, a long press and a drag selects a passage to highlight (see [WordParagraph]).
  */
 @Composable
 fun ReaderPageContent(
@@ -67,6 +70,15 @@ fun ReaderPageContent(
     selectedWordKey: String? = null,
     wordColors: WordHighlightColors = ReaderTheme.PAPER.wordColors,
     onWordClick: (String) -> Unit = {},
+    /** This page's saved highlights. */
+    highlights: List<Highlight> = emptyList(),
+    /** The passage being selected, if it's on this page. */
+    selection: PassageLocation? = null,
+    onSelectionChange: (paragraphIndex: Int, range: IntRange) -> Unit = { _, _ -> },
+    onHighlightPressed: (Highlight) -> Unit = {},
+    /** The menu floating over the selection (Copiar | Destacar), and whether it shows now. */
+    isSelectionMenuVisible: Boolean = true,
+    selectionMenu: @Composable () -> Unit = {},
 ) {
     val textStyle = TextStyle(
         fontFamily = font.fontFamily,
@@ -91,9 +103,12 @@ fun ReaderPageContent(
                 .fillMaxWidth()
                 .padding(horizontal = margin.horizontalDp.dp, vertical = 32.dp),
         ) {
+            // Highlights point at paragraphs by their index among the page's paragraphs (images don't count).
+            var paragraphIndex = 0
             page.blocks().forEach { block ->
                 when (block) {
-                    is PageBlock.Paragraph -> if (wordProfile != null) {
+                    is PageBlock.Paragraph -> {
+                        val index = paragraphIndex++
                         WordParagraph(
                             text = block.text,
                             profile = wordProfile,
@@ -103,9 +118,15 @@ fun ReaderPageContent(
                             highlights = wordColors,
                             onWordClick = onWordClick,
                             onBlankTap = onTap,
+                            savedPassages = highlights.filter { it.location.paragraphIndex == index },
+                            selection = selection
+                                ?.takeIf { it.paragraphIndex == index }
+                                ?.let { it.start until it.end },
+                            onSelectionChange = { range -> onSelectionChange(index, range) },
+                            onHighlightPressed = onHighlightPressed,
+                            isSelectionMenuVisible = isSelectionMenuVisible,
+                            selectionMenu = selectionMenu,
                         )
-                    } else {
-                        Text(text = block.text, style = textStyle)
                     }
                     is PageBlock.Image -> BookImage(image = block.image)
                 }

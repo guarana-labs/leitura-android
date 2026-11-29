@@ -8,6 +8,8 @@ import androidx.navigation.toRoute
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
 import br.guaranalabs.leitura_android.core.navigation.Route
 import br.guaranalabs.leitura_android.dictionary.domain.DictionaryRepository
+import br.guaranalabs.leitura_android.highlights.domain.model.PassageLocation
+import br.guaranalabs.leitura_android.highlights.domain.repository.HighlightRepository
 import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderSettings
 import br.guaranalabs.leitura_android.reader.domain.repository.ReaderSettingsRepository
@@ -32,6 +34,7 @@ class ReaderViewModel(
     private val settingsRepository: ReaderSettingsRepository,
     private val wordRepository: WordRepository,
     private val dictionaryRepository: DictionaryRepository,
+    private val highlightRepository: HighlightRepository,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<Route.Reader>()
@@ -61,6 +64,11 @@ class ReaderViewModel(
             }
         }
         viewModelScope.launch {
+            highlightRepository.observeHighlights(route.bookId).collect { highlights ->
+                _state.update { it.copy(highlights = highlights) }
+            }
+        }
+        viewModelScope.launch {
             settingsRepository.settings.first()
             val book = bookRepository.getBook(route.bookId).firstOrNull()
             if (book == null) {
@@ -83,6 +91,7 @@ class ReaderViewModel(
                 it.copy(
                     isLoading = false,
                     bookTitle = book.title,
+                    bookAuthor = book.author,
                     pages = pages,
                     pageSummaries = summaries,
                     currentPage = startPage,
@@ -100,13 +109,16 @@ class ReaderViewModel(
 
     fun onAction(action: ReaderAction) {
         when (action) {
-            ReaderAction.OnPageTapped -> _state.update { it.copy(isOverlayVisible = !it.isOverlayVisible) }
+            // With a passage selected, a tap anywhere just drops the selection, like in any Android app.
+            ReaderAction.OnPageTapped -> _state.update {
+                if (it.selection != null) it.copy(selection = null) else it.copy(isOverlayVisible = !it.isOverlayVisible)
+            }
 
             is ReaderAction.OnPageSettled -> {
                 if (action.pageNumber == _state.value.currentPage) return
                 Log.d(TAG, "OnPageSettled | Page ${action.pageNumber}")
                 // Turning the page means the user is reading: get the bars out of the way.
-                _state.update { it.copy(currentPage = action.pageNumber, isOverlayVisible = false) }
+                _state.update { it.copy(currentPage = action.pageNumber, isOverlayVisible = false, selection = null) }
                 saveProgress(action.pageNumber)
             }
 
@@ -136,6 +148,10 @@ class ReaderViewModel(
             ReaderAction.OnDismissIndex -> _state.update { it.copy(showIndexSheet = false) }
 
             is ReaderAction.OnWordClicked -> {
+                if (_state.value.selection != null) {
+                    _state.update { it.copy(selection = null) }
+                    return
+                }
                 val profile = _state.value.wordProfile ?: return
                 val key = profile.normalize(action.text)
                 _state.update { it.copy(selectedWord = SelectedWord(text = action.text, key = key), dictionaryLookup = null) }
@@ -155,6 +171,41 @@ class ReaderViewModel(
                 _state.update { it.copy(selectedWord = null) }
             }
             ReaderAction.OnDismissWord -> _state.update { it.copy(selectedWord = null) }
+
+            is ReaderAction.OnSelectionChanged -> {
+                val page = _state.value.pages.firstOrNull { it.pageNumber == action.pageNumber } ?: return
+                val paragraph = page.paragraphs.getOrNull(action.paragraphIndex) ?: return
+                if (action.range.isEmpty() || action.range.last >= paragraph.length) return
+                val location = PassageLocation(
+                    pageNumber = action.pageNumber,
+                    paragraphIndex = action.paragraphIndex,
+                    start = action.range.first,
+                    end = action.range.last + 1,
+                )
+                _state.update {
+                    it.copy(selection = PassageSelection(location, paragraph.substring(action.range)), selectedWord = null)
+                }
+            }
+            ReaderAction.OnHighlightSelectionClicked -> _state.update {
+                if (it.selection != null) it.copy(showHighlightPreview = true) else it
+            }
+            ReaderAction.OnDismissHighlightPreview -> _state.update { it.copy(showHighlightPreview = false) }
+            ReaderAction.OnSaveSelection -> {
+                val selection = _state.value.selection ?: return
+                _state.update { it.copy(selection = null, showHighlightPreview = false) }
+                viewModelScope.launch { highlightRepository.addHighlight(route.bookId, selection.location, selection.text) }
+            }
+            ReaderAction.OnClearSelection -> _state.update { it.copy(selection = null) }
+
+            is ReaderAction.OnHighlightPressed -> _state.update {
+                it.copy(openHighlight = action.highlight, selection = null, selectedWord = null)
+            }
+            ReaderAction.OnDeleteHighlight -> {
+                val highlight = _state.value.openHighlight ?: return
+                _state.update { it.copy(openHighlight = null) }
+                viewModelScope.launch { highlightRepository.deleteHighlight(highlight.id) }
+            }
+            ReaderAction.OnDismissHighlight -> _state.update { it.copy(openHighlight = null) }
         }
     }
 
