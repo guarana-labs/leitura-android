@@ -19,17 +19,31 @@ The repository is **public** (`github.com/guarana-labs/leitura-android`) and lic
 (pitch, "how it feels to use" with phone screenshots in `docs/images/screenshots/`), technical
 details after. Keep it in sync when user-visible features change.
 
-## What exists (as of 2026-11-28)
+## What exists (as of 2026-11-29)
 
 - **Library** (`library/`): grid/list (remembered), search by title/author, "Continuar lendo",
-  long-press actions, book page (blurred cover header, stats row, Sobre/Índice tabs), edit book.
+  long-press actions, book page (title, then the cover beside language/pages/progress tiles,
+  Sobre/Índice/Destaques tabs), edit book. While Room loads, a shimmering skeleton of the grid or
+  list (`LibrarySkeleton`); covers shimmer while their image decodes (`LocalImage` tells loading
+  from "no image", so the drawn cloth cover only shows for books without one).
 - **Import** (`import_book/`): real EPUB reading (text, metadata, description, cover, images,
   DRM / fixed-layout / no-text detection), review screen with words-per-page (50–2000) and a page
   preview. Pagination: each chapter starts a page, paragraphs over 1.5 pages are cut between
   sentences, images weigh 0 words and move with the paragraph after them.
 - **Reader** (`reader/`): swipe to turn pages (no edge-tap turning), tap blank space for the bars,
   immersive mode, keep screen on. Settings sheet (saved with DataStore): theme
-  (Automático/Papel/Sépia/Noite), text size, line spacing, margins, font.
+  (Automático/Papel/Sépia/Noite), text size, line spacing, margins, font (Literata default, EB
+  Garamond drawn 1.1× to match its size, Atkinson Hyperlegible Next).
+- **Highlights** (`highlights/`, drawn and touched in the reader): in every book, a long press on
+  a word selects it in green with a handle at each end (drag on, or move a handle, word by word;
+  `passageRange` snaps to whole words plus touching punctuation). A dark Copiar | Destacar menu
+  floats over it; Destacar shows a quote card (`QuoteCard`: passage in the reader font, "— Author",
+  book title) to confirm with Salvar. A tap elsewhere or a page turn drops the selection; one
+  paragraph only, no auto-scroll. Saved highlights are green behind the text (only the green
+  inside them); a long press on one opens it (Copiar, Remover in error colours). `highlights`
+  table: page + paragraph index + character range + text (pages never change after import).
+  Paragraph code is split: `ParagraphGeometry` (where words are), `WordDecorations` (drawing),
+  `SelectionHandles`, `ParagraphGestures` (one touch handler: handle drag, tap, long press).
 - **Vocabulary** (`vocabulary/`): in **English books only**, every word is coloured by status
   (Nova blue, Familiar amber, Aprendida/Ignorada plain; colours per theme in
   `ReaderTheme.wordColors`) and tappable (also in gaps, nearest word within 12 dp). The word sheet
@@ -38,9 +52,10 @@ details after. Keep it in sync when user-visible features change.
 - **Dictionary** (`dictionary/`): the user imports WikDict's `en-pt.sqlite3` in Ajustes →
   Dicionários (copied to private storage, indexed, plus a `word_forms` table built from AGID,
   `assets/agid/infl.txt`). The word sheet shows the entries (base forms first, "forma base de…",
-  only the senses of the base's part of speech, part of speech in Portuguese, 3 senses then "Mais N
-  sentidos"); tapping a translation fills the meaning field and scrolls it into view (not saved
-  until "Salvar significado"). Lookup order: word as written + AGID base forms; suffix rules
+  only the senses of the base's part of speech) as plain text: a line per part of speech with each
+  translation once, then "Ver os N sentidos" for each translation with its English hints (senses
+  grouped by part of speech, same translations merged, hints separated by ✦). Translations aren't
+  tappable: the reader writes the meaning. Lookup order: word as written + AGID base forms; suffix rules
   (`EnglishProfile.baseFormCandidates`) only when both found nothing. Single words only (MVP, the
   user's explicit scope): no phrases, names, contractions or sentence context.
 - **Main navigation**: bottom bar with Biblioteca, Palavras (saved words: filters by status,
@@ -68,6 +83,12 @@ details after. Keep it in sync when user-visible features change.
   - Phrases ("give up"), contractions, other languages (German form list like the web's
     LanguageTool data). Optional: a "Traduzir" button using Android's process-text intent.
   - **Do not use dict.cc** (no redistribution). WikDict is CC BY-SA: keep the visible credit.
+- **Share a highlight as an image** (like X's tweet screenshots): the goal behind the highlight's
+  quote card (`QuoteCard` in `highlights/presentation/components/HighlightSheet.kt`), which must
+  stay a self-contained composable so it can be drawn to a bitmap (`rememberGraphicsLayer()` +
+  `toImageBitmap()`) and sent to the Android share sheet. Needs: fixed social sizes (1:1, 9:16), no
+  scrolling (shrink or cut long passages), its own designed colours instead of the reader theme, a
+  small "Leitura" signature. Keep the card aesthetic: it should make people want to share.
 - First release (git tag + APK on GitHub) once someone outside can install it.
 - Later: backup/restore (export file), "Open with Leitura" (EPUB intent), German language profile,
   PDF import (needs research: `PdfRenderer` has no text extraction on minSdk 30), TalkBack access to
@@ -84,7 +105,7 @@ bundles (`compose`, `koin`, `room`). Add new libraries there, never inline in
 - Check that a new library doesn't pull a newer `kotlin-stdlib` than 2.3 (Coil 3.6 needs 2.4, so
   images are decoded with `BitmapFactory` instead: `core/presentation/components/LocalImage.kt`).
 - Room schemas are exported to `app/schemas` and committed. Changing an entity means bumping the
-  version and adding a migration (auto-migrations so far: v1 books/pages → v2 page_images → v3 words).
+  version and adding a migration (auto-migrations so far: v1 books/pages → v2 page_images → v3 words → v4 highlights).
 - Settings: one DataStore file (`createSettingsDataStore`, single instance in Koin), read through
   per-feature repositories (`ReaderSettingsRepository`, `LibrarySettingsRepository`).
 
@@ -97,7 +118,7 @@ br.guaranalabs.leitura_android/
 ├── LeituraApp.kt            Application, starts Koin with every feature module
 ├── MainActivity.kt          Only sets the theme and NavigationRoot
 ├── core/                    Shared by all features
-│   ├── data/local/          Room database (books, pages, page_images, words), DAOs,
+│   ├── data/local/          Room database (books, pages, page_images, words, highlights), DAOs,
 │   │                        BookFileStorage (cover/image files), SettingsDataStore
 │   ├── data/repository/     RoomBookRepository
 │   ├── data/mock/           MockBooks: sample library for previews only (the app starts empty)
@@ -109,7 +130,10 @@ br.guaranalabs.leitura_android/
 ├── library/                 library, book_detail, edit_book (+ LibrarySettingsRepository)
 ├── import_book/             data/epub: EpubParser (plain Kotlin + Jsoup, unit-tested),
 │                            EpubBookReader, Cover/ImageProcessor; domain: paginate, SourceBlock
-├── reader/                  reader screen, ReaderSettingsRepository, WordParagraph (word colours/taps)
+├── reader/                  reader screen, ReaderSettingsRepository, WordParagraph (+ ParagraphGeometry,
+│                            WordDecorations, SelectionHandles, ParagraphGestures)
+├── highlights/              HighlightRepository, domain: passageRange (unit-tested);
+│                            components: SelectionMenu(+Popup), HighlightSheet/PreviewSheet, QuoteCard
 ├── vocabulary/              domain/language: LanguageProfile per language (EnglishProfile only;
 │                            languageProfileFor() returns null for others); WordRepository;
 │                            presentation/words (Palavras screen), components/WordSheet (shared)
@@ -144,7 +168,8 @@ Rules:
   <name>_wght300_24px.xml`, with the `?attr/colorControlNormal` tint removed and fill `#FF000000`).
   Downloading new ones needs the user's OK first.
 - **Fonts**: interface in **Geist** (via `MaterialTheme.typography`); reader text in the user's
-  `ReaderFont` (Geist, Literata, Atkinson Hyperlegible Next). Never mix the two roles.
+  `ReaderFont` (Literata, EB Garamond, Atkinson Hyperlegible Next). Never mix the two roles; quoted
+  book text (the highlight quote card) uses the reader font.
 - **Logging**: `Log.d(TAG, "functionOrAction | message")`, `private const val TAG = "ClassName"`.
 - Composable parameters: required first, then `modifier: Modifier = Modifier`, then optional ones.
   Trailing commas. Mark shortcuts with `// TODO:` or `// FIX:` and a reason.
@@ -154,7 +179,8 @@ Rules:
 - Branches off `main`: `feature/<name>`, `fix/<name>`, `docs/<name>`, `chore/<name>`; merged through
   PRs that **the user opens on GitHub**. I prepare the PR title (a conventional-commit line) and a
   short description: one intro sentence, bold-labelled bullets of the main things, and a
-  "Not in this PR:" line. Everything is merged up to PR #8 (#6 dictionary, #7 README, #8 GPL).
+  "Not in this PR:" line. Everything is merged up to PR #10 (#6 dictionary, #7 README, #8 GPL, #9 CLAUDE.md,
+  #10 UI tweaks: EB Garamond, compact dictionary, book screen, loading shimmer).
 - Conventional commits, lowercase, imperative, describing the user-visible result
   (`feat: …`, `fix: …`, `refactor: …`, `style: …`, `docs: …`, `chore: …`).
 - **One commit per feature, never grouped**: the history must show what each commit brought. When

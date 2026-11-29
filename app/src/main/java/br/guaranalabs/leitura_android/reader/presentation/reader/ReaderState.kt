@@ -3,6 +3,8 @@ package br.guaranalabs.leitura_android.reader.presentation.reader
 import br.guaranalabs.leitura_android.core.domain.model.BookPage
 import br.guaranalabs.leitura_android.core.domain.model.PageSummary
 import br.guaranalabs.leitura_android.dictionary.domain.DictionaryLookup
+import br.guaranalabs.leitura_android.highlights.domain.model.Highlight
+import br.guaranalabs.leitura_android.highlights.domain.model.PassageLocation
 import br.guaranalabs.leitura_android.reader.domain.model.DEFAULT_FONT_SIZE_INDEX
 import br.guaranalabs.leitura_android.reader.domain.model.READER_FONT_SIZES
 import br.guaranalabs.leitura_android.reader.domain.model.ReaderFont
@@ -17,6 +19,8 @@ import kotlin.math.roundToInt
 data class ReaderState(
     val isLoading: Boolean = true,
     val bookTitle: String = "",
+    /** Signs quotes of the book's highlights. */
+    val bookAuthor: String? = null,
     val pages: List<BookPage> = emptyList(),
     val pageSummaries: List<PageSummary> = emptyList(),
     /** 1-based, like the page numbers shown to the user. */
@@ -42,7 +46,20 @@ data class ReaderState(
     val selectedWord: SelectedWord? = null,
     /** What the dictionary has for [selectedWord]; null while looking it up. */
     val dictionaryLookup: DictionaryLookup? = null,
+
+    /** The book's highlighted passages, in reading order. */
+    val highlights: List<Highlight> = emptyList(),
+    /** The passage being selected (green handles and the Copiar | Destacar menu), not saved yet. */
+    val selection: PassageSelection? = null,
+    /** "Destacar" was tapped: the selection shows as a quote card to confirm before saving. */
+    val showHighlightPreview: Boolean = false,
+    /** The saved highlight whose sheet is open. */
+    val openHighlight: Highlight? = null,
 ) {
+    /** Highlights by page number, so each page only gets its own. */
+    val highlightsByPage: Map<Int, List<Highlight>>
+        get() = highlights.groupBy { it.location.pageNumber }
+
     val totalPages: Int
         get() = pages.size
 
@@ -62,6 +79,12 @@ data class ReaderState(
     val selectedSavedWord: SavedWord
         get() = selectedWord?.let { words[it.key] } ?: SavedWord(WordStatus.NEW, meaning = null)
 }
+
+/** A selected passage: where it is and its text. */
+data class PassageSelection(
+    val location: PassageLocation,
+    val text: String,
+)
 
 /** A tapped word: as written on the page, and the key it's saved under. */
 data class SelectedWord(

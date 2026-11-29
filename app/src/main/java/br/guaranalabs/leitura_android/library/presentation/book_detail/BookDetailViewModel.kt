@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.guaranalabs.leitura_android.core.domain.repository.BookRepository
 import br.guaranalabs.leitura_android.core.navigation.Route
+import br.guaranalabs.leitura_android.highlights.domain.repository.HighlightRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,7 @@ private const val TAG = "BookDetailViewModel"
 class BookDetailViewModel(
     savedStateHandle: SavedStateHandle,
     private val bookRepository: BookRepository,
+    private val highlightRepository: HighlightRepository,
 ) : ViewModel() {
 
     private val bookId = savedStateHandle.toRoute<Route.BookDetail>().bookId
@@ -38,6 +40,11 @@ class BookDetailViewModel(
             // Keeps the progress and details up to date when coming back from the reader or the edit screen.
             bookRepository.getBook(bookId).collect { book ->
                 _state.update { it.copy(book = book, isLoading = false) }
+            }
+        }
+        viewModelScope.launch {
+            highlightRepository.observeHighlights(bookId).collect { highlights ->
+                _state.update { it.copy(highlights = highlights) }
             }
         }
     }
@@ -60,6 +67,15 @@ class BookDetailViewModel(
             BookDetailAction.OnEditClicked -> send(BookDetailEvent.Navigate2EditBook(bookId))
 
             is BookDetailAction.OnTabSelected -> _state.update { it.copy(selectedTab = action.tab) }
+
+            is BookDetailAction.OnHighlightClicked -> {
+                Log.d(TAG, "OnHighlightClicked | Page ${action.pageNumber}")
+                send(BookDetailEvent.Navigate2Reader(bookId, action.pageNumber))
+            }
+            // The list updates when the highlights come back from the database.
+            is BookDetailAction.OnDeleteHighlight -> viewModelScope.launch {
+                highlightRepository.deleteHighlight(action.id)
+            }
 
             BookDetailAction.OnDeleteClicked -> _state.update { it.copy(showDeleteDialog = true) }
             BookDetailAction.OnDismissDelete -> _state.update { it.copy(showDeleteDialog = false) }

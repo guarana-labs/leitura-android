@@ -3,6 +3,7 @@ package br.guaranalabs.leitura_android
 import android.app.Application
 import br.guaranalabs.leitura_android.core.di.coreModule
 import br.guaranalabs.leitura_android.dictionary.di.dictionaryModule
+import br.guaranalabs.leitura_android.highlights.di.highlightsModule
 import br.guaranalabs.leitura_android.import_book.di.importBookModule
 import br.guaranalabs.leitura_android.library.di.libraryModule
 import br.guaranalabs.leitura_android.reader.di.readerModule
@@ -17,7 +18,16 @@ class LeituraApp : Application() {
         super.onCreate()
         startKoin {
             androidContext(this@LeituraApp)
-            modules(coreModule, libraryModule, importBookModule, readerModule, vocabularyModule, dictionaryModule, settingsModule)
+            modules(
+                coreModule,
+                libraryModule,
+                importBookModule,
+                readerModule,
+                vocabularyModule,
+                dictionaryModule,
+                highlightsModule,
+                settingsModule,
+            )
         }
     }
 }
