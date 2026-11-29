@@ -66,6 +66,7 @@ import br.guaranalabs.leitura_android.core.presentation.util.formatDate
 import br.guaranalabs.leitura_android.core.presentation.util.formatNumber
 import br.guaranalabs.leitura_android.library.presentation.book_detail.components.BookStatTiles
 import br.guaranalabs.leitura_android.library.presentation.book_detail.components.ExpandableText
+import br.guaranalabs.leitura_android.library.presentation.book_detail.components.HighlightItem
 import br.guaranalabs.leitura_android.ui.theme.LeituraTheme
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -163,6 +164,27 @@ fun BookDetailScreen(
                                     onClick = { onAction(BookDetailAction.OnPageClicked(page.pageNumber)) },
                                 )
                                 HorizontalDivider()
+                            }
+
+                            BookDetailTab.HIGHLIGHTS -> if (state.highlights.isEmpty()) {
+                                item(key = "highlights-empty") {
+                                    Text(
+                                        text = stringResource(R.string.book_highlights_empty),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+                                    )
+                                }
+                            } else {
+                                items(state.highlights, key = { it.id }) { highlight ->
+                                    HighlightItem(
+                                        highlight = highlight,
+                                        onClick = { onAction(BookDetailAction.OnHighlightClicked(highlight.location.pageNumber)) },
+                                        onDelete = { onAction(BookDetailAction.OnDeleteHighlight(highlight.id)) },
+                                        modifier = Modifier.animateItem(),
+                                    )
+                                    HorizontalDivider()
+                                }
                             }
                         }
                     }
@@ -343,6 +365,7 @@ private fun BookDetailTabs(
                             when (tab) {
                                 BookDetailTab.ABOUT -> R.string.book_tab_about
                                 BookDetailTab.INDEX -> R.string.book_index_title
+                                BookDetailTab.HIGHLIGHTS -> R.string.book_tab_highlights
                             },
                         ),
                     )

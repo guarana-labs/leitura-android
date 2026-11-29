@@ -59,6 +59,9 @@
     <string name="book_no_description">Este livro não tem descrição.</string>
     <string name="book_progress_read">%1$d%% lido</string>
     <string name="book_index_reading">Lendo</string>
+    <string name="book_tab_highlights">Destaques</string>
+    <string name="book_highlights_empty">Toque e segure uma palavra enquanto lê e arraste até o fim do trecho para destacá-lo.</string>
+    <string name="book_highlight_page">Página %1$d</string>
 
     <!-- Highlights -->
     <string name="highlight_saved_title">Destaque</string>
